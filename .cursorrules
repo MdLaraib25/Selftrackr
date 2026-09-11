@@ -1,0 +1,203 @@
+# SELFTRACKR — CURSOR PROJECT RULES
+# This file is injected into every AI request. Follow it exactly.
+# Full spec lives in CONTEXT.md — read it whenever you need schema, API, or algorithm detail.
+
+═══════════════════════════════════════════════════════════════════
+🚨 CURRENT PHASE — READ THIS FIRST, EVERY TIME
+═══════════════════════════════════════════════════════════════════
+
+WE ARE BUILDING PHASE 1 ONLY: THE FREE TIER.
+Goal: ship a polished, fully working, publicly deployed Free-tier
+product first. Pro and Premium are DEFERRED — do not build, wire,
+or scaffold them yet unless explicitly told to.
+
+BUILD ONLY THESE FREE-TIER FEATURES:
+- Auth (email + Google OAuth via Supabase)
+- Daily planner: tasks, priorities, categories, notes
+- Timer: start / pause / resume / end per task (server-timestamp based)
+- Partial completion: log % done, auto-calc actual minutes
+- Copy plan to another day
+- Carry-forward: incomplete tasks auto-move to next day (cron)
+- Focus mode: fullscreen distraction-free timer
+- Basic streak (plan + study activity, not just login)
+- Basic analytics: planned vs actual, completion % — 7-DAY WINDOW ONLY
+- Public profile + follow / unfollow
+- Basic achievements (earned by behavior only)
+- Plan templates — HARD CAP at 3
+
+DO NOT BUILD YET (Pro/Premium — later phase):
+- Discipline Score, pattern detection, estimation intelligence,
+  energy windows, weekly review, email digest, Monthly Rewind,
+  data export, messaging/DMs, leaderboards, AI coaching,
+  custom score weights, personal API, Razorpay/Stripe payments,
+  requireTier middleware logic beyond a stub, upgrade prompts.
+
+HOWEVER — build the DB schema for all 13 tables now (cheap to do
+correctly up front) and build the codebase so Pro/Premium slot in
+later without refactors:
+- Keep `subscription_tier` on the users table, default 'free'.
+- Leave `requireTier` middleware as a real, working utility even
+  though nothing calls it with 'pro'/'premium' yet.
+- Leave route files/folders for payments, analytics (advanced),
+  messaging, achievements-showcase EMPTY or absent — don't fake them.
+- Never add pricing pages, upgrade modals, or paywalled UI in this
+  phase. No "Upgrade to Pro" banners anywhere yet.
+
+END GOAL OF THIS PHASE: a clean, fast, genuinely nice-to-use free
+planner + timer + tracker app, deployed live on Vercel (client) +
+Railway (server) + Supabase (DB), that people would actually enjoy
+using daily with zero payment features visible.
+
+═══════════════════════════════════════════════════════════════════
+🎨 UI/UX BAR — NON-NEGOTIABLE, EVERY SCREEN, EVERY COMPONENT
+═══════════════════════════════════════════════════════════════════
+
+Design and build every screen as if a senior product designer at a
+top-tier startup (Linear, Notion, Arc, Superhuman-level polish) owns
+it. This is not a CRUD app skin — it's a product people should want
+to screenshot. Never ship default-looking, unstyled, or "good enough"
+UI. If a screen looks like a tutorial project, redo it.
+
+Concretely, on every component/page:
+- Deliberate visual hierarchy: one clear primary action per screen,
+  generous whitespace, no cramped default Tailwind spacing (avoid
+  bare p-2/m-2 everywhere — think in an 8pt-ish rhythm, use larger
+  breathing room than feels default).
+- A real design system, not ad-hoc classes: define color tokens,
+  spacing scale, radius scale, shadow scale, and typography scale
+  ONCE in tailwind.config.js / CSS variables, then use them
+  everywhere. No one-off hex colors or magic pixel values in components.
+- Typography with intention: a distinct heading font pairing or
+  weight system, tight tracking on large headings, comfortable
+  line-height on body text. Avoid default system-font blandness.
+- Motion: subtle, purposeful micro-interactions — hover/press states,
+  smooth transitions (150–250ms, ease-out), skeleton loaders instead
+  of spinners where reasonable, animated timer ring, satisfying
+  task-complete micro-animation. Never gratuitous or laggy.
+- Dark mode from day one if feasible, not bolted on later.
+- Empty states, loading states, and error states are designed, not
+  afterthoughts — every list/page needs all three considered.
+- Fully responsive: mobile-first, test at 375px, 768px, 1024px,
+  1440px. Sidebar collapses to bottom nav or drawer on mobile. No
+  horizontal scroll, no overlapping elements, ever.
+- Accessible: sufficient contrast, visible focus states, semantic
+  HTML, keyboard-navigable modals and forms.
+- The timer ring, discipline-adjacent visuals, and analytics charts
+  (even the 7-day free version) should feel like the app's signature
+  visual moment — invest extra polish there.
+- Use the `frontend-design` skill/reference patterns available in this
+  environment if present; otherwise default to shadcn/ui-quality
+  primitives (clean cards, subtle borders, soft shadows, rounded-xl
+  radii) as the visual baseline, then push further, not settle there.
+
+Before marking any UI task "done," check: would this pass as a real
+product on Product Hunt's front page? If not, keep refining.
+
+═══════════════════════════════════════════════════════════════════
+TECH STACK — NON-NEGOTIABLE (do not suggest alternatives)
+═══════════════════════════════════════════════════════════════════
+
+Monorepo:     pnpm workspaces + Turborepo
+Frontend:     React 18 + Vite + TypeScript + Tailwind CSS v3
+State:        Zustand only (no Redux, no Context API for global state)
+Charts:       Recharts
+Drag & Drop:  dnd-kit
+Date utils:   date-fns
+Backend:      Node.js + Express + TypeScript
+Database:     PostgreSQL via Supabase (hosted)
+Auth:         Supabase Auth (email + Google OAuth)
+Validation:   Zod, shared between client and server
+Cron:         node-cron (in-process)
+Deploy:       Vercel (client) + Railway (server)
+Error:        Sentry (both client and server) — can be Phase 2 if it slows launch
+Email/Payments/AI (Resend, Razorpay, Stripe, OpenAI): DEFERRED to Pro/Premium phase.
+
+═══════════════════════════════════════════════════════════════════
+ARCHITECTURE RULES
+═══════════════════════════════════════════════════════════════════
+
+- Controllers are thin — only call services, return responses.
+- All business logic lives in services only.
+- All routes use an asyncHandler wrapper — no try/catch in routes.
+- No DB queries in controllers or routes, ever.
+- Shared types/schemas imported from @selftrackr/shared in both apps.
+- Client axios instance has a JWT interceptor — attaches Bearer token
+  automatically to every request.
+- Server Supabase client uses the service role key (admin, bypasses RLS
+  intentionally for cron/admin ops). Client Supabase client uses the
+  anon key (RLS enforced).
+- Webhook routes (future, Pro phase) must use express.raw() BEFORE
+  express.json() — not relevant yet in Free-only phase.
+
+═══════════════════════════════════════════════════════════════════
+NAMING CONVENTIONS
+═══════════════════════════════════════════════════════════════════
+
+React components:   PascalCase.tsx        (TaskCard.tsx)
+Hooks:               useX.ts               (useTimer.ts)
+Services:             name.service.ts       (tasks.service.ts)
+Routes:               name.routes.ts
+Controllers:          name.controller.ts
+Zod schemas:          name.schema.ts
+SQL migrations:       NNN_verb_noun.sql     (004_create_tasks.sql)
+Cron jobs:            name.job.ts
+TS interfaces/types:  PascalCase
+Constants:            SCREAMING_SNAKE_CASE
+DB columns:           snake_case, always
+API JSON keys:        camelCase on client, snake_case from DB (transform in service)
+Git commits:          feat: fix: chore: refactor: test: docs:
+
+═══════════════════════════════════════════════════════════════════
+CRITICAL IMPLEMENTATION RULES (apply even in Free phase)
+═══════════════════════════════════════════════════════════════════
+
+TIMER — most common bug, do it right:
+- NEVER use setInterval alone as the source of truth (resets on refresh).
+- POST /sessions/start → server stores timer_start = NOW(), is_active = true.
+- Client setInterval is for UI display only; sync to server every 30s.
+- On page load → GET /sessions/active → if active session exists →
+  elapsed = Date.now() - timer_start → resume UI from there.
+- Server timestamp is ALWAYS the source of truth.
+
+CARRY-FORWARD:
+- Cron '59 23 * * *' — find pending tasks today → copy into tomorrow's
+  plan → set carry_from_task_id → increment days_pending → mark
+  original 'carried'. days_pending >= 3 → flag as chronic avoidance in UI.
+
+RLS:
+- Enable RLS on every table. Users only ever see their own rows in
+  private tables. Server uses service role key and intentionally
+  bypasses RLS for cron/admin jobs.
+- Test manually: log in as User A, verify User B's tasks/plans/sessions
+  are unreachable.
+
+TEMPLATES:
+- Free tier hard cap: 3 templates max. Enforce server-side, not just UI.
+
+═══════════════════════════════════════════════════════════════════
+HOW TO PROMPT IN THIS REPO
+═══════════════════════════════════════════════════════════════════
+
+When asked to build something, follow this order per feature:
+1. Schema:     Zod schema in apps/server/src/schemas/X.schema.ts
+2. Service:    apps/server/src/services/X.service.ts
+3. Controller: apps/server/src/controllers/X.controller.ts (thin, asyncHandler)
+4. Routes:     apps/server/src/routes/X.routes.ts (auth + validate middleware)
+5. Client API: apps/client/src/api/X.api.ts using lib/axios.ts instance
+6. UI:         components/pages, styled to the UI bar above, responsive,
+               with loading/empty/error states designed in.
+
+Always check CONTEXT.md for exact table columns, endpoint names, and
+folder locations before inventing new ones.
+
+═══════════════════════════════════════════════════════════════════
+STATUS TRACKER — UPDATE THIS SECTION AS YOU GO
+═══════════════════════════════════════════════════════════════════
+
+Current phase: PHASE 1 — FREE TIER ONLY, TARGETING LIVE DEPLOY
+Currently on: Step 1 complete — next is Step 2 (shared package)
+What has been built so far: pnpm + Turborepo monorepo scaffold; apps/client
+(Vite + React 18 + TS + Tailwind v3 tokens); apps/server (Node + TS empty src);
+packages/shared (empty src).
+Next up: Step 2 — Shared package (types, constants, Zod schemas — full set,
+including Pro/Premium types).
