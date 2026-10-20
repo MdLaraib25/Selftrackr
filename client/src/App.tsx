@@ -1,5 +1,17 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import {
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut as firebaseSignOut,
+  onIdTokenChanged,
+  updateProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import { auth, googleProvider, isFirebaseClientConfigured } from './firebase';
 import { ChallengesPage } from './components/ChallengesPage';
 import { ShareStudioWidget } from './components/ShareCardStudio';
 
@@ -59,9 +71,12 @@ type IconName =
   | 'play' | 'pause' | 'rotate' | 'search' | 'filter' | 'zap' | 'x'
   | 'xTwitter' | 'github' | 'trophy' | 'sidebarLeft' | 'sidebarRight' | 'lock'
   | 'codeforces' | 'leetcode' | 'codechef' | 'atcoder' | 'linkedin' | 'medium' | 'globe' | 'google'
-  | 'flag' | 'users' | 'shield';
+  | 'flag' | 'users' | 'shield' | 'mail';
 
 const iconPaths: Record<IconName, React.ReactNode> = {
+  mail: (
+    <><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></>
+  ),
   google: (
     <g fill="none" stroke="none">
       <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -317,16 +332,31 @@ function getApiUrl(path: string): string {
 
 async function api<T>(path: string, token: string | null, options: RequestInit = {}): Promise<T> {
   const url = getApiUrl(path);
+
+  let activeToken = token;
+  if (auth?.currentUser) {
+    try {
+      activeToken = await auth.currentUser.getIdToken();
+    } catch {
+      // Fallback to existing token
+    }
+  }
+
   const response = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
       ...options.headers,
     },
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error ?? 'Something went wrong.');
+  if (!response.ok) {
+    const error = new Error(data.error ?? 'Something went wrong.');
+    (error as any).status = response.status;
+    (error as any).details = data.details;
+    throw error;
+  }
   return data as T;
 }
 
@@ -1427,6 +1457,41 @@ function App() {
   useEffect(() => { if (token && page === 'profile') void loadProfile(); }, [token, page, loadProfile]);
   useEffect(() => { if (token) void refreshProfileData().catch(() => undefined); }, [token, refreshProfileData]);
 
+  // Firebase auth state subscription & token auto-refresh
+  useEffect(() => {
+    if (!auth) return;
+    const unsubscribe = onIdTokenChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        const isPassword = firebaseUser.providerData.some((p) => p.providerId === 'password');
+        if (isPassword && !firebaseUser.emailVerified) {
+          return;
+        }
+
+        try {
+          const freshToken = await firebaseUser.getIdToken();
+          const res = await api<{ user: { id: string; email: string; username: string; full_name?: string; fullName?: string } }>(
+            '/api/auth/me',
+            freshToken
+          );
+          const appUser: User = {
+            id: res.user.id,
+            email: res.user.email,
+            username: res.user.username,
+            fullName: res.user.fullName || res.user.full_name || res.user.username,
+          };
+          localStorage.setItem('selftrackr_token', freshToken);
+          localStorage.setItem('selftrackr_user', JSON.stringify(appUser));
+          setToken(freshToken);
+          setUser(appUser);
+        } catch {
+          // Token or user fetch may gracefully wait for valid session
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   const dismissNotice = () => { setNotice(''); setError(''); };
 
   const changePage = (next: 'home' | 'planner' | 'profile' | 'leaderboard' | 'challenges') => {
@@ -1460,7 +1525,14 @@ function App() {
     void loadLeaderboard();
   };
 
-  const signOut = () => {
+  const signOut = async () => {
+    if (auth) {
+      try {
+        await firebaseSignOut(auth);
+      } catch (err) {
+        console.warn('Firebase sign out error:', err);
+      }
+    }
     localStorage.removeItem('selftrackr_token'); localStorage.removeItem('selftrackr_user');
     setToken(null); setUser(null); setPlanData(null); setProfileData(null);
     navigate('/');
@@ -1946,6 +2018,32 @@ function App() {
   );
 }
 
+function formatFirebaseAuthError(error: any): string {
+  const code = error?.code || '';
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists. Try signing in.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/weak-password':
+      return 'Password should be at least 8 characters.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Incorrect email or password.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in was closed before completing.';
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by your browser. Please allow popups for this site.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a few moments and try again.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method.';
+    default:
+      return error?.message || 'Authentication failed. Please try again.';
+  }
+}
+
 /* ─── Auth Screen ────────────────────────────────────────────────────────── */
 function AuthScreen({
   initialMode = 'register',
@@ -1956,22 +2054,279 @@ function AuthScreen({
   onAuthenticated: (token: string, user: User) => void;
   onBack?: () => void;
 }) {
-  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [unverifiedUser, setUnverifiedUser] = useState<FirebaseUser | null>(() => {
+    if (auth?.currentUser && !auth.currentUser.emailVerified) {
+      return auth.currentUser;
+    }
+    return null;
+  });
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot_password' | 'verify_email' | 'link_legacy'>(() => {
+    if (auth?.currentUser && !auth.currentUser.emailVerified) {
+      return 'verify_email';
+    }
+    return initialMode;
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [email, setEmail] = useState(() => auth?.currentUser?.email || '');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [legacyEmail, setLegacyEmail] = useState('');
+  const [legacyPassword, setLegacyPassword] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
 
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); setBusy(true); setError('');
-    const values = Object.fromEntries(new FormData(e.currentTarget).entries());
+  // Timer countdown for resend verification email
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleGoogleSignIn = async () => {
+    if (!auth || !googleProvider) {
+      setError('Firebase is not yet configured. Please set VITE_FIREBASE_* environment variables.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const idToken = await cred.user.getIdToken();
+      // Sync or retrieve user from backend
+      try {
+        const res = await api<{ user: { id: string; email: string; username: string; full_name?: string; fullName?: string } }>(
+          '/api/auth/me',
+          idToken
+        );
+        const appUser: User = {
+          id: res.user.id,
+          email: res.user.email,
+          username: res.user.username,
+          fullName: res.user.fullName || res.user.full_name || res.user.username,
+        };
+        onAuthenticated(idToken, appUser);
+      } catch (syncErr: any) {
+        if (syncErr?.details?.code === 'LEGACY_ACCOUNT_EXISTS') {
+          setLegacyEmail(syncErr.details.email || cred.user.email || '');
+          setMode('link_legacy');
+          return;
+        }
+        throw syncErr;
+      }
+    } catch (err: any) {
+      setError(formatFirebaseAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleEmailAuth = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    setSuccessMsg('');
+
+    // If Firebase Web SDK is configured, use Firebase Auth
+    if (isFirebaseClientConfigured && auth) {
+      try {
+        if (mode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+          if (fullName.trim()) {
+            await updateProfile(cred.user, { displayName: fullName.trim() }).catch(() => undefined);
+          }
+          await sendEmailVerification(cred.user);
+          // Pre-sync profile with chosen username and name
+          const idToken = await cred.user.getIdToken();
+          await api('/api/auth/sync', idToken, {
+            method: 'POST',
+            body: JSON.stringify({ fullName: fullName.trim(), username: username.trim() }),
+          }).catch(() => undefined);
+
+          setUnverifiedUser(cred.user);
+          setMode('verify_email');
+          setResendCooldown(60);
+          setSuccessMsg(`Verification email sent to ${email.trim()}. Please verify your address to continue.`);
+        } else if (mode === 'login') {
+          const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+          if (!cred.user.emailVerified) {
+            setUnverifiedUser(cred.user);
+            setMode('verify_email');
+            setError('Your email is not verified yet. Please check your inbox or click resend below.');
+            return;
+          }
+
+          const idToken = await cred.user.getIdToken();
+          try {
+            const res = await api<{ user: { id: string; email: string; username: string; full_name?: string; fullName?: string } }>(
+              '/api/auth/me',
+              idToken
+            );
+            const appUser: User = {
+              id: res.user.id,
+              email: res.user.email,
+              username: res.user.username,
+              fullName: res.user.fullName || res.user.full_name || res.user.username,
+            };
+            onAuthenticated(idToken, appUser);
+          } catch (loginSyncErr: any) {
+            if (loginSyncErr?.details?.code === 'LEGACY_ACCOUNT_EXISTS') {
+              setLegacyEmail(loginSyncErr.details.email || email.trim());
+              setMode('link_legacy');
+              return;
+            }
+            throw loginSyncErr;
+          }
+        }
+      } catch (err: any) {
+        setError(formatFirebaseAuthError(err));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    // Fallback if Firebase client is not yet configured (legacy backend auth)
     try {
       const result = await api<{ token: string; user: User }>(
-        `/api/auth/${mode === 'register' ? 'register' : 'login'}`, null,
-        { method: 'POST', body: JSON.stringify(values) }
+        `/api/auth/${mode === 'register' ? 'register' : 'login'}`,
+        null,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            email: email.trim(),
+            password,
+            ...(mode === 'register' ? { fullName: fullName.trim(), username: username.trim() } : {}),
+          }),
+        }
       );
       onAuthenticated(result.token, result.user);
-    } catch (err) {
+    } catch (err: any) {
       setError(err instanceof Error ? err.message : 'Could not sign you in.');
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLinkLegacy = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!legacyPassword.trim()) {
+      setError('Please enter your previous account password.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : null;
+      if (!idToken) throw new Error('Authentication session not found. Please sign in again.');
+
+      const linkRes = await api<{ message: string; user: { id: string; email: string; username: string; full_name?: string; fullName?: string } }>(
+        '/api/auth/link-legacy',
+        idToken,
+        {
+          method: 'POST',
+          body: JSON.stringify({ legacyEmail, legacyPassword }),
+        }
+      );
+
+      const appUser: User = {
+        id: linkRes.user.id,
+        email: linkRes.user.email,
+        username: linkRes.user.username,
+        fullName: linkRes.user.fullName || linkRes.user.full_name || linkRes.user.username,
+      };
+      onAuthenticated(idToken, appUser);
+    } catch (err: any) {
+      setError(err instanceof Error ? err.message : 'Failed to link account.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleForgotPassword = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      setError('Please enter your email address.');
+      return;
+    }
+    if (!auth) {
+      setError('Firebase is not yet configured.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setSuccessMsg(`Password reset instructions have been sent to ${email.trim()}. Check your inbox.`);
+    } catch (err: any) {
+      setError(formatFirebaseAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCheckVerified = async () => {
+    const targetUser = auth?.currentUser || unverifiedUser;
+    if (!targetUser) {
+      setError('No active session found. Please sign in again.');
+      setMode('login');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      await targetUser.reload();
+      if (targetUser.emailVerified) {
+        const idToken = await targetUser.getIdToken(true);
+        const res = await api<{ user: { id: string; email: string; username: string; full_name?: string; fullName?: string } }>(
+          '/api/auth/me',
+          idToken
+        );
+        const appUser: User = {
+          id: res.user.id,
+          email: res.user.email,
+          username: res.user.username,
+          fullName: res.user.fullName || res.user.full_name || res.user.username,
+        };
+        onAuthenticated(idToken, appUser);
+      } else {
+        setError('Your email has not been verified yet. Click the link in your email and tap this button again.');
+      }
+    } catch (err: any) {
+      setError(formatFirebaseAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    const targetUser = auth?.currentUser || unverifiedUser;
+    if (!targetUser) {
+      setError('Session expired. Please sign in again.');
+      setMode('login');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      await sendEmailVerification(targetUser);
+      setResendCooldown(60);
+      setSuccessMsg('A new verification email has been sent. Please check your inbox and spam folder.');
+    } catch (err: any) {
+      setError(formatFirebaseAuthError(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -2038,31 +2393,285 @@ function AuthScreen({
             </a>
           </div>
 
+          {/* Heading */}
           <div className="auth-heading">
-            <div className="eyebrow"><span className="eyebrow-dot" />{mode === 'register' ? 'Get started' : 'Welcome back'}</div>
-            <h2>{mode === 'register' ? 'Create your account' : 'Sign in'}</h2>
-            <p>{mode === 'register' ? 'Start your tracking journey in 30 seconds.' : 'Pick up right where you left off.'}</p>
+            <div className="eyebrow">
+              <span className="eyebrow-dot" />
+              {mode === 'verify_email'
+                ? 'Email Verification'
+                : mode === 'forgot_password'
+                ? 'Password Reset'
+                : mode === 'link_legacy'
+                ? 'Account Migration'
+                : mode === 'register'
+                ? 'Get started'
+                : 'Welcome back'}
+            </div>
+            <h2>
+              {mode === 'verify_email'
+                ? 'Verify your email'
+                : mode === 'forgot_password'
+                ? 'Reset your password'
+                : mode === 'link_legacy'
+                ? 'Link your account'
+                : mode === 'register'
+                ? 'Create your account'
+                : 'Sign in'}
+            </h2>
+            <p>
+              {mode === 'verify_email'
+                ? 'One quick step to secure your account.'
+                : mode === 'forgot_password'
+                ? "We'll send you a link to choose a new password."
+                : mode === 'link_legacy'
+                ? 'Connect your previous Selftrackr profile and keep all your history.'
+                : mode === 'register'
+                ? 'Start your tracking journey in 30 seconds.'
+                : 'Pick up right where you left off.'}
+            </p>
           </div>
 
-          <div className="auth-switch">
-            <button className={mode === 'register' ? 'selected' : ''} onClick={() => { setMode('register'); setError(''); }}>Create account</button>
-            <button className={mode === 'login' ? 'selected' : ''} onClick={() => { setMode('login'); setError(''); }}>Sign in</button>
-          </div>
+          {/* Switch tabs (only in login/register modes) */}
+          {(mode === 'register' || mode === 'login') && (
+            <div className="auth-switch">
+              <button
+                className={mode === 'register' ? 'selected' : ''}
+                onClick={() => { setMode('register'); setError(''); setSuccessMsg(''); }}
+              >
+                Create account
+              </button>
+              <button
+                className={mode === 'login' ? 'selected' : ''}
+                onClick={() => { setMode('login'); setError(''); setSuccessMsg(''); }}
+              >
+                Sign in
+              </button>
+            </div>
+          )}
 
-          <form onSubmit={submit} className="form-stack">
-            {mode === 'register' && (
-              <>
-                <label className="field-label">Full name<input name="fullName" required maxLength={100} autoComplete="name" placeholder="e.g. Alex Morgan" /></label>
-                <label className="field-label">Username<input name="username" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]+" autoComplete="username" placeholder="e.g. alexmorgan" /></label>
-              </>
-            )}
-            <label className="field-label">Email address<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" /></label>
-            <label className="field-label">Password<input name="password" type="password" required minLength={8} maxLength={72} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} placeholder="At least 8 characters" /></label>
-            {error && <p className="form-error" role="alert">{error}</p>}
-            <button className="primary-button auth-submit" disabled={busy}>
-              {busy ? 'Signing you in…' : <>{mode === 'register' ? 'Get started free' : 'Sign in'} <Icon name="arrow" size={16} /></>}
-            </button>
-          </form>
+          {/* Google Sign In Button */}
+          {(mode === 'register' || mode === 'login') && (
+            <>
+              <button
+                type="button"
+                className="google-auth-button"
+                onClick={handleGoogleSignIn}
+                disabled={busy}
+              >
+                <Icon name="google" size={18} />
+                <span>Continue with Google</span>
+              </button>
+
+              <div className="auth-divider">
+                <span>or continue with email</span>
+              </div>
+            </>
+          )}
+
+          {/* Link Legacy Account Screen */}
+          {mode === 'link_legacy' && (
+            <form onSubmit={handleLinkLegacy} className="form-stack">
+              <div className="auth-verification-box" style={{ marginBottom: 16 }}>
+                <div className="auth-verify-icon">
+                  <Icon name="shield" size={24} />
+                </div>
+                <h3>Existing Account Found</h3>
+                <p>
+                  We found a previous Selftrackr account with <strong>{legacyEmail}</strong>. Enter your password to safely link your habits, goals, and streak data to this login.
+                </p>
+              </div>
+              <label className="field-label">
+                Previous account password
+                <input
+                  name="legacyPassword"
+                  type="password"
+                  required
+                  placeholder="Enter your previous password"
+                  value={legacyPassword}
+                  onChange={(e) => setLegacyPassword(e.target.value)}
+                />
+              </label>
+              {error && <p className="form-error" role="alert">{error}</p>}
+              <button className="primary-button auth-submit" disabled={busy}>
+                {busy ? 'Verifying & Linking…' : 'Link Account & Sign In'}
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={async () => {
+                  if (auth) await firebaseSignOut(auth).catch(() => undefined);
+                  setMode('login');
+                  setError('');
+                  setSuccessMsg('');
+                }}
+                style={{ marginTop: 8, justifyContent: 'center' }}
+              >
+                Cancel & Return to Sign In
+              </button>
+            </form>
+          )}
+
+          {/* Verification Screen */}
+          {mode === 'verify_email' && (
+            <div className="auth-verification-box">
+              <div className="auth-verify-icon">
+                <Icon name="mail" size={24} />
+              </div>
+              <h3>Check your inbox</h3>
+              <p>
+                We've sent a verification link to <strong>{unverifiedUser?.email || email}</strong>. Please click the link to confirm your account and access Selftrackr.
+              </p>
+              {error && <p className="form-error" role="alert">{error}</p>}
+              {successMsg && <p className="form-success" role="status">{successMsg}</p>}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={handleCheckVerified}
+                  disabled={busy}
+                  style={{ width: '100%', height: 42 }}
+                >
+                  {busy ? 'Checking…' : "I've verified my email"}
+                </button>
+                <button
+                  type="button"
+                  className="subtle-button"
+                  onClick={handleResendVerification}
+                  disabled={busy || resendCooldown > 0}
+                  style={{ width: '100%', height: 40, justifyContent: 'center' }}
+                >
+                  {resendCooldown > 0 ? `Resend email in ${resendCooldown}s` : 'Resend verification link'}
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={async () => {
+                    if (auth) await firebaseSignOut(auth).catch(() => undefined);
+                    setUnverifiedUser(null);
+                    setMode('login');
+                    setError('');
+                    setSuccessMsg('');
+                  }}
+                  style={{ marginTop: 6, justifyContent: 'center' }}
+                >
+                  Back to Sign In
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Forgot Password Screen */}
+          {mode === 'forgot_password' && (
+            <form onSubmit={handleForgotPassword} className="form-stack">
+              <label className="field-label">
+                Email address
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={254}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
+              {error && <p className="form-error" role="alert">{error}</p>}
+              {successMsg && <p className="form-success" role="status">{successMsg}</p>}
+              <button className="primary-button auth-submit" disabled={busy}>
+                {busy ? 'Sending link…' : 'Send password reset link'}
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => { setMode('login'); setError(''); setSuccessMsg(''); }}
+                style={{ marginTop: 8, justifyContent: 'center' }}
+              >
+                Back to Sign In
+              </button>
+            </form>
+          )}
+
+          {/* Email / Password Form */}
+          {(mode === 'register' || mode === 'login') && (
+            <form onSubmit={handleEmailAuth} className="form-stack">
+              {mode === 'register' && (
+                <>
+                  <label className="field-label">
+                    Full name
+                    <input
+                      name="fullName"
+                      required
+                      maxLength={100}
+                      autoComplete="name"
+                      placeholder="e.g. Alex Morgan"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                    />
+                  </label>
+                  <label className="field-label">
+                    Username
+                    <input
+                      name="username"
+                      required
+                      minLength={3}
+                      maxLength={24}
+                      pattern="[A-Za-z0-9_]+"
+                      autoComplete="username"
+                      placeholder="e.g. alexmorgan"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                    />
+                  </label>
+                </>
+              )}
+              <label className="field-label">
+                Email address
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={254}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
+              <label className="field-label">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>Password</span>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => { setMode('forgot_password'); setError(''); setSuccessMsg(''); }}
+                      style={{ fontSize: '12px', padding: 0, color: 'var(--accent)' }}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  name="password"
+                  type="password"
+                  required
+                  minLength={8}
+                  maxLength={72}
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                  placeholder="At least 8 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+              {error && <p className="form-error" role="alert">{error}</p>}
+              {successMsg && <p className="form-success" role="status">{successMsg}</p>}
+              <button className="primary-button auth-submit" disabled={busy}>
+                {busy ? 'Please wait…' : <>{mode === 'register' ? 'Get started free' : 'Sign in'} <Icon name="arrow" size={16} /></>}
+              </button>
+            </form>
+          )}
+
           <p className="auth-terms">By continuing, you agree to show up for yourself every day.</p>
         </div>
       </section>

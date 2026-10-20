@@ -4,6 +4,10 @@ dist/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*serviceAccount*.json
+*firebase*.json
 .vscode/
 .DS_Store
 *.log

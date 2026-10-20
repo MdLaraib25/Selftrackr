@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "test:e2e": "tsx test_acceptance.ts",
+    "test:auth": "tsx test_firebase_auth.ts",
     "db:migrate": "node dist/migrate.js"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.1",
+    "firebase-admin": "^14.5.0",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.13.1",
