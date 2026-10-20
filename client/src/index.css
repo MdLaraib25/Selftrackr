@@ -2361,10 +2361,13 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
 
 .lc-heatmap-scroll {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
-  padding: 6px 0 10px;
+  overflow-y: hidden;
+  padding: 6px 4px 10px;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
 .lc-heatmap-months-container {
@@ -2372,30 +2375,39 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   align-items: flex-start;
   gap: 11px;
   min-width: 100%;
+  box-sizing: border-box;
+  padding-right: 18px;
   justify-content: space-between;
 }
 
 /* On Desktop / Laptops / Tablets: The whole 1 year fits cleanly across the card without sliders! */
 @media (min-width: 820px) {
   .lc-heatmap-scroll {
-    overflow-x: visible;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 6px 4px 10px;
   }
   .lc-heatmap-months-container {
     display: flex;
     justify-content: space-between;
     width: 100%;
+    max-width: 100%;
     min-width: 0;
-    gap: clamp(3px, 0.6vw, 8px);
+    box-sizing: border-box;
+    padding-right: 18px;
+    gap: clamp(2px, 0.4vw, 7px);
   }
   .lc-month-weeks {
-    gap: clamp(1px, 0.2vw, 2.5px);
+    gap: clamp(1px, 0.15vw, 2px);
   }
   .lc-week-col {
-    gap: clamp(1px, 0.2vw, 2.5px);
+    gap: clamp(1px, 0.15vw, 2px);
   }
   .lc-heat-cell, .heat-cell {
-    width: clamp(8px, 1.05vw, 12px);
-    height: clamp(8px, 1.05vw, 12px);
+    width: clamp(7px, 0.85vw, 11px);
+    height: clamp(7px, 0.85vw, 11px);
   }
 }
 
@@ -2403,24 +2415,28 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
 .lc-heatmap-scroll-fit {
   overflow-x: hidden !important;
   width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
 }
 .lc-heatmap-months-fit {
   display: flex !important;
   width: 100% !important;
   min-width: 0 !important;
   justify-content: space-between !important;
-  gap: clamp(2px, 0.5vw, 6px) !important;
+  box-sizing: border-box !important;
+  padding-right: 18px !important;
+  gap: clamp(2px, 0.4vw, 5px) !important;
 }
 .lc-heatmap-months-fit .lc-month-weeks {
-  gap: clamp(1px, 0.18vw, 2px) !important;
+  gap: clamp(1px, 0.15vw, 2px) !important;
 }
 .lc-heatmap-months-fit .lc-week-col {
-  gap: clamp(1px, 0.18vw, 2px) !important;
+  gap: clamp(1px, 0.15vw, 2px) !important;
 }
 .lc-heatmap-months-fit .lc-heat-cell,
 .lc-heatmap-months-fit .heat-cell {
-  width: clamp(5px, 0.8vw, 12px) !important;
-  height: clamp(5px, 0.8vw, 12px) !important;
+  width: clamp(5px, 0.8vw, 11px) !important;
+  height: clamp(5px, 0.8vw, 11px) !important;
   border-radius: 1.5px !important;
 }
 .lc-heatmap-months-fit .lc-month-label {
@@ -6847,10 +6863,13 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
     overscroll-behavior-x: contain;
     padding: 6px 0 10px;
     scrollbar-width: thin;
+    box-sizing: border-box;
   }
   .lc-heatmap-months-container {
     display: inline-flex;
     gap: 9px;
+    padding-right: 18px;
+    box-sizing: border-box;
   }
   .lc-heatmap-footer {
     display: flex;
