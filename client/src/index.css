@@ -4369,7 +4369,6 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
 
 @media (max-width: 640px) {
   .live-clock { display: none; }
-  .streak-pill span:last-child { display: none; }
   .home-grid { grid-template-columns: 1fr; }
   .filter-bar { flex-direction: column; align-items: flex-start; }
   .focus-digital-clock { font-size: 52px; letter-spacing: -3px; }
@@ -6617,4 +6616,403 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
   padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* ============================================================
+   RESPONSIVENESS & MOBILE/TABLET/DESKTOP OPTIMIZATION OVERHAUL
+   ============================================================ */
+
+/* ── Global Touch & Scroll Refinements ── */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Tablet & Small Laptop (<= 768px) ── */
+@media (max-width: 768px) {
+  .app-centered-container {
+    padding: 14px 14px 56px;
+    gap: 16px;
+  }
+  .landing-centered-container {
+    padding: 14px 14px 50px;
+    gap: 18px;
+  }
+  .topbar-centered {
+    padding: 8px 0 12px;
+    gap: 10px;
+  }
+  .topbar-centered-right {
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .nav-pills-bar {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    padding: 4px 2px 8px;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .nav-pills-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-pill-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .lc-heatmap-card, .heatmap-card {
+    padding: 18px 16px 16px;
+    margin-bottom: 20px;
+    border-radius: var(--r-xl);
+  }
+  .home-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .hero-progress-card {
+    padding: 24px 20px;
+  }
+  .stat-card {
+    padding: 16px 16px;
+  }
+}
+
+/* ── Mobile Devices (<= 640px) ── */
+@media (max-width: 640px) {
+  /* Layout Padding */
+  .app-centered-container {
+    padding: 10px 10px 48px;
+    gap: 14px;
+  }
+  .landing-centered-container {
+    padding: 10px 10px 42px;
+    gap: 14px;
+  }
+
+  /* Heatmap Card & Full-Width Active Stats */
+  .lc-heatmap-card, .heatmap-card {
+    padding: 14px 12px 14px;
+    border-radius: var(--r-lg);
+    margin-bottom: 16px;
+  }
+  .lc-heatmap-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .lc-header-left {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .lc-submissions-count {
+    font-size: 17px;
+  }
+  .lc-submissions-text {
+    font-size: 12px;
+  }
+  .lc-header-right {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+  .lc-stat-item {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: 12px;
+    white-space: nowrap;
+    gap: 4px;
+  }
+  .lc-stat-label {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .lc-stat-val {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .lc-heatmap-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    padding: 6px 0 10px;
+    scrollbar-width: thin;
+  }
+  .lc-heatmap-months-container {
+    display: inline-flex;
+    gap: 9px;
+  }
+  .lc-heatmap-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .lc-footer-info {
+    font-size: 11.5px;
+  }
+  .heatmap-legend {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  /* Topbar Elements & Badges */
+  .live-clock-date-badge {
+    padding: 4px 8px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .live-clock-sec {
+    display: none;
+  }
+  .navbar-visitor-badge {
+    padding: 4px 8px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .visitor-label {
+    display: none;
+  }
+  .visitor-stats-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 100;
+    min-width: 200px;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+  }
+  .topbar-gold-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .topbar-gold-pill .pill-kbd {
+    display: none;
+  }
+  .streak-pill {
+    padding: 4px 8px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .streak-pill span:last-child {
+    display: inline-block !important;
+  }
+
+  /* Responsive Task Rows (Prevents 7-column squishing & right-side clipping) */
+  .task-row {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 8px 10px;
+    padding: 12px 10px;
+    align-items: start;
+    border-radius: var(--r-md);
+  }
+  .task-row .task-index,
+  .task-row .card-squircle-badge {
+    display: none;
+  }
+  .task-row .check-box {
+    margin-top: 2px;
+  }
+  .task-row .task-content {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .task-row .task-title-row p {
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .task-row .task-tools {
+    grid-column: 3;
+    opacity: 1 !important;
+    display: flex;
+    gap: 3px;
+  }
+  .task-row .task-meta {
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-subtle);
+    flex-wrap: wrap;
+  }
+  .task-row .task-status-tag {
+    grid-column: auto;
+  }
+
+  /* Add Task Form */
+  .add-task-form {
+    padding: 14px 12px;
+  }
+  .add-number {
+    display: none;
+  }
+  .add-task-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .add-task-bottom-left {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .add-task-bottom-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* Vehicle Tracker Headlight Spill Guard */
+  .car-highbeam-flash {
+    width: 70px;
+    left: 36px;
+  }
+  .car-headlight-ground-glow {
+    width: 60px;
+    left: 36px;
+  }
+  .hero-prog-bar-container,
+  .home-goal-bar-container,
+  .focus-prog-bar-container {
+    overflow: hidden;
+    border-radius: 999px;
+  }
+
+  /* Home Progress Hero */
+  .hero-progress-card {
+    padding: 20px 16px;
+    border-radius: var(--r-xl);
+  }
+  .hero-progress-card h2 {
+    font-size: 22px;
+  }
+  .hero-prog-pct {
+    font-size: 42px;
+    letter-spacing: -2px;
+  }
+  .hero-prog-pct span {
+    font-size: 20px;
+  }
+
+  /* Home Goal Highway Card */
+  .home-goal-card {
+    padding: 16px 14px;
+    border-radius: var(--r-xl);
+  }
+  .home-goal-headline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .home-goal-header-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .home-goal-edit-btn {
+    align-self: flex-end;
+  }
+
+  /* Share Card Studio Responsive */
+  .share-studio-widget {
+    padding: 16px 12px;
+    border-radius: var(--r-xl);
+  }
+  .share-studio-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .share-preview-container {
+    padding: 8px 0;
+  }
+  .share-preview-inner-card {
+    padding: 16px 14px;
+  }
+  .share-preview-title {
+    font-size: 21px;
+  }
+  .share-action-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* ── Ultra-Compact Mobile Phones (<= 440px) ── */
+@media (max-width: 440px) {
+  .app-centered-container {
+    padding: 8px 8px 40px;
+    gap: 12px;
+  }
+  .topbar-centered {
+    padding: 6px 0 10px;
+  }
+  .brand-text-serif {
+    font-size: 18px;
+    letter-spacing: -0.3px;
+  }
+  .brand-mark-gold {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .live-clock-date,
+  .live-clock-sep {
+    display: none;
+  }
+  .live-clock-date-badge {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+  .topbar-gold-pill span {
+    display: none;
+  }
+  .topbar-gold-pill {
+    padding: 5px 8px;
+  }
+  .home-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .stat-card-value {
+    font-size: 20px;
+  }
+  .lc-submissions-count {
+    font-size: 16px;
+  }
+  .lc-submissions-text {
+    font-size: 11.5px;
+  }
+  .task-row {
+    padding: 10px 8px;
+    gap: 6px 8px;
+  }
 }

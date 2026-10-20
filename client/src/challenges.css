@@ -1563,3 +1563,115 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* ============================================================
+   CHALLENGES RESPONSIVENESS OVERHAUL (MOBILE & TABLET)
+   ============================================================ */
+@media (max-width: 768px) {
+  .challenges-page-container {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .challenges-header-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .challenges-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .challenge-detail-header {
+    padding: 20px 18px;
+  }
+  .challenge-day-card {
+    padding: 18px 16px;
+  }
+  .create-challenge-card {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .challenges-tabs-bar {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 4px 2px;
+    width: 100%;
+  }
+  .challenges-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .challenges-tab-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .challenges-code-bar {
+    width: 100%;
+    display: flex;
+  }
+  .challenges-code-input {
+    flex: 1;
+    min-width: 0;
+  }
+  .challenge-row-card {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .challenge-card-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .challenge-card-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .challenge-detail-header {
+    padding: 16px 14px;
+    gap: 14px;
+  }
+  .challenge-detail-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .challenge-detail-title-group h1 {
+    font-size: 20px;
+  }
+  .challenge-days-selector-bar {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    padding: 4px 2px 8px;
+  }
+  .challenge-day-card {
+    padding: 16px 14px;
+  }
+  .modular-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .challenge-leaderboard-card {
+    padding: 16px 14px;
+  }
+  .challenge-leader-row {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .challenge-leader-stats-col {
+    gap: 10px;
+  }
+  .challenge-share-modal-content {
+    padding: 16px 12px;
+    max-width: calc(100vw - 20px);
+    margin: 10px;
+    max-height: 92vh;
+  }
+}
