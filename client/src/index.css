@@ -2893,11 +2893,11 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
    ============================================================ */
 .superbike-track-anchor {
   position: absolute;
-  top: -18px;
+  top: -19px;
   pointer-events: none;
   z-index: 10;
   transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-  transform: translateX(-76%);
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
 }
@@ -6495,6 +6495,67 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
   box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
 }
 
+/* Home Partial Progress Trigger Button */
+.partial-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  line-height: 1.4;
+}
+.partial-badge-btn:hover,
+.partial-badge-btn.active {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: #f59e0b;
+  color: #fef3c7;
+}
+
+/* Home Partial Progress Popover */
+.home-partial-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 12px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: slideDown 0.15s ease-out;
+  min-width: 175px;
+  box-sizing: border-box;
+}
+:root[data-theme='light'] .home-partial-popover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+.home-partial-popover-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.home-partial-popover-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: space-between;
+}
+
 /* Planner TaskRow Partial Progress Button */
 .partial-progress-chip-btn {
   display: inline-flex;
@@ -7026,8 +7087,11 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
   .hero-prog-bar-container,
   .home-goal-bar-container,
   .focus-prog-bar-container {
-    overflow: hidden;
-    border-radius: 999px;
+    overflow: visible !important;
+    position: relative;
+    padding: 0 4px;
+    margin-top: 24px;
+    margin-bottom: 8px;
   }
 
   /* Home Progress Hero */

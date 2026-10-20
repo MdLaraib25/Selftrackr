@@ -472,7 +472,7 @@ function TrackerSuperbike({
     };
   }, []);
 
-  const clampedPct = Math.min(100, Math.max(0, progressPercent));
+  const clampedPct = Math.min(97, Math.max(3, progressPercent));
   const isFiring = alwaysOn || motionState === 'accelerating' || motionState === 'reversing';
   const isBraking = !isFiring || motionState === 'idle' || motionState === 'reversing';
 
@@ -2071,21 +2071,169 @@ function AuthScreen({
 }
 
 /* ─── Status Tag ──────────────────────────────────────────────��──────────── */
-function TaskStatusTag({ task, onChange, compact = false, disabled = false }: {
-  task: Task; onChange: (task: Task, status: TaskTag, progress?: number) => void; compact?: boolean; disabled?: boolean;
+function TaskStatusTag({
+  task,
+  onChange,
+  compact = false,
+  disabled = false,
+  onTogglePartial,
+}: {
+  task: Task;
+  onChange: (task: Task, status: TaskTag, progress?: number) => void;
+  compact?: boolean;
+  disabled?: boolean;
+  onTogglePartial?: () => void;
 }) {
   const value: TaskTag = task.status === 'completed' || task.status === 'partial' ? task.status : 'not_completed';
   return (
     <label className={`status-tag status-tag-${value} ${compact ? 'status-tag-compact' : ''}`} title="Change status">
       <span className="status-tag-dot" />
-      <select aria-label={`Status: ${task.title}`} value={value} disabled={disabled}
-        onChange={(e) => onChange(task, e.target.value as TaskTag)}>
+      <select
+        aria-label={`Status: ${task.title}`}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => {
+          const next = e.target.value as TaskTag;
+          onChange(task, next);
+          if (next === 'partial' && onTogglePartial) {
+            onTogglePartial();
+          }
+        }}
+      >
         <option value="completed">Done</option>
         <option value="partial">Partial</option>
         <option value="not_completed">To Do</option>
       </select>
       <Icon name="chevron" size={11} className="status-tag-chevron" />
     </label>
+  );
+}
+
+/* ─── Home Single Task Item (With Smooth Self-Hiding Partial Picker) ──────── */
+function HomeTaskItem({
+  task,
+  onTaskStatusChange,
+}: {
+  task: Task;
+  onTaskStatusChange: (task: Task, status: TaskTag, progress?: number) => void;
+}) {
+  const [showPartialPicker, setShowPartialPicker] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  // Close partial picker when tapping/clicking outside on mobile/desktop
+  useEffect(() => {
+    if (!showPartialPicker) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setShowPartialPicker(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [showPartialPicker]);
+
+  const handleSelectPercentage = (pctVal: number) => {
+    onTaskStatusChange(task, 'partial', pctVal);
+    setShowPartialPicker(false); // Automatically hide options after selection!
+  };
+
+  const handleStatusChange = (t: Task, status: TaskTag, progress?: number) => {
+    onTaskStatusChange(t, status, progress);
+    if (status === 'partial') {
+      setShowPartialPicker(true);
+    } else {
+      setShowPartialPicker(false);
+    }
+  };
+
+  const currentPct = task.progress_percent || 50;
+
+  return (
+    <div className={`preview-task ${task.status === 'completed' ? 'is-done' : ''}`} key={task.id}>
+      <div className="card-squircle-badge">
+        <Icon name={task.status === 'completed' ? 'check' : 'spark'} size={15} />
+      </div>
+      <button
+        type="button"
+        className={`check-box ${task.status === 'completed' ? 'checked' : ''}`}
+        aria-label={`Mark ${task.title} ${task.status === 'completed' ? 'incomplete' : 'complete'}`}
+        aria-pressed={task.status === 'completed'}
+        onClick={() => onTaskStatusChange(task, task.status === 'completed' ? 'not_completed' : 'completed')}
+      >
+        <Icon name="check" size={11} />
+      </button>
+      <div className="preview-task-copy">
+        <div className="task-title-row">
+          <span className={`status-dot-indicator ${task.status}`} />
+          <span>{task.title}</span>
+        </div>
+        {task.notes && <small style={{ color: 'var(--ink-4)', marginTop: 2, display: 'block' }}>{task.notes}</small>}
+      </div>
+      <span className="task-duration">
+        <Icon name="clock" size={11} />
+        {task.status === 'partial'
+          ? `${fmtDuration(task.actual_minutes ?? Math.round((task.estimated_minutes ?? 60) * (currentPct / 100)))} / ${fmtDuration(task.estimated_minutes ?? 0)}`
+          : fmtDuration(task.actual_minutes ?? task.estimated_minutes ?? 0)}
+      </span>
+
+      <div
+        className="preview-task-actions"
+        ref={pickerRef}
+        style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 6 }}
+      >
+        {task.status === 'partial' && (
+          <button
+            type="button"
+            className={`partial-badge-btn ${showPartialPicker ? 'active' : ''}`}
+            onClick={() => setShowPartialPicker((prev) => !prev)}
+            title="Click to change partial percentage"
+          >
+            <span>{currentPct}%</span>
+            <Icon
+              name="chevron"
+              size={9}
+              style={{
+                transform: showPartialPicker ? 'rotate(180deg)' : 'none',
+                transition: 'transform 0.15s',
+              }}
+            />
+          </button>
+        )}
+
+        <TaskStatusTag
+          task={task}
+          compact
+          onChange={handleStatusChange}
+          onTogglePartial={() => setShowPartialPicker(true)}
+        />
+
+        {/* Popover / Options Menu for Partial Percentage */}
+        {task.status === 'partial' && showPartialPicker && (
+          <div className="home-partial-popover" role="menu">
+            <span className="home-partial-popover-title">Select progress:</span>
+            <div className="home-partial-popover-chips">
+              {[25, 50, 75, 90].map((pctVal) => {
+                const isCurrent = currentPct === pctVal;
+                return (
+                  <button
+                    key={pctVal}
+                    type="button"
+                    className={`partial-chip ${isCurrent ? 'active' : ''}`}
+                    onClick={() => handleSelectPercentage(pctVal)}
+                  >
+                    {pctVal}%
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -2353,56 +2501,11 @@ function HomePage({
         ) : tasks.length ? (
           <div className="preview-tasks">
             {tasks.map((task) => (
-              <div className={`preview-task ${task.status === 'completed' ? 'is-done' : ''}`} key={task.id}>
-                <div className="card-squircle-badge">
-                  <Icon name={task.status === 'completed' ? 'check' : 'spark'} size={15} />
-                </div>
-                <button
-                  type="button"
-                  className={`check-box ${task.status === 'completed' ? 'checked' : ''}`}
-                  aria-label={`Mark ${task.title} ${task.status === 'completed' ? 'incomplete' : 'complete'}`}
-                  aria-pressed={task.status === 'completed'}
-                  onClick={() => onTaskStatusChange(task, task.status === 'completed' ? 'not_completed' : 'completed')}
-                >
-                  <Icon name="check" size={11} />
-                </button>
-                <div className="preview-task-copy">
-                  <div className="task-title-row">
-                    <span className={`status-dot-indicator ${task.status}`} />
-                    <span>{task.title}</span>
-                  </div>
-                  {task.notes && <small style={{ color: 'var(--ink-4)', marginTop: 2, display: 'block' }}>{task.notes}</small>}
-                </div>
-                <span className="task-duration">
-                  <Icon name="clock" size={11} />
-                  {task.status === 'partial'
-                    ? `${fmtDuration(task.actual_minutes ?? Math.round((task.estimated_minutes ?? 60) * ((task.progress_percent || 50) / 100)))} / ${fmtDuration(task.estimated_minutes ?? 0)}`
-                    : fmtDuration(task.actual_minutes ?? task.estimated_minutes ?? 0)}
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  {task.status === 'partial' && (
-                    <div className="task-partial-chips">
-                      {[25, 50, 75, 90].map((pctVal) => {
-                        const est = task.estimated_minutes ?? 60;
-                        const calcMins = Math.max(1, Math.round((est * pctVal) / 100));
-                        const isCurrent = (task.progress_percent || 50) === pctVal;
-                        return (
-                          <button
-                            key={pctVal}
-                            type="button"
-                            className={`partial-chip ${isCurrent ? 'active' : ''}`}
-                            onClick={() => onTaskStatusChange(task, 'partial', pctVal)}
-                            title={`Set to ${pctVal}% (${fmtDuration(calcMins)} added to study hours)`}
-                          >
-                            {pctVal}%
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                  <TaskStatusTag task={task} compact onChange={onTaskStatusChange} />
-                </div>
-              </div>
+              <HomeTaskItem
+                key={task.id}
+                task={task}
+                onTaskStatusChange={onTaskStatusChange}
+              />
             ))}
           </div>
         ) : (
