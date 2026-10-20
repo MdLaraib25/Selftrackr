@@ -204,38 +204,51 @@ function NavbarVisitorBadge({
   className?: string;
 }) {
   const [showTooltip, setShowTooltip] = useState(false);
-  const [placement, setPlacement] = useState<'left' | 'right'>('right');
+  const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({});
   const wrapperRef = useRef<HTMLDivElement>(null);
   const total = stats?.totalVisitors ?? 1;
-  const today = stats?.todayVisitors ?? 1;
 
-  const determinePlacement = () => {
+  const updatePopoverPosition = () => {
     if (wrapperRef.current) {
       const rect = wrapperRef.current.getBoundingClientRect();
-      const popoverWidth = 220;
       const screenWidth = window.innerWidth;
+      const popoverWidth = 210;
 
-      // If opening rightward (left: 0) would overflow off the right edge of the screen:
-      if (rect.left + popoverWidth > screenWidth - 12) {
-        setPlacement('right');
-      }
-      // If opening leftward (right: 0) would overflow off the left edge of the screen:
-      else if (rect.right - popoverWidth < 12) {
-        setPlacement('left');
-      }
-      // Otherwise, position towards the side with more room
-      else if (rect.left + rect.width / 2 < screenWidth / 2) {
-        setPlacement('left');
+      if (screenWidth > 640) {
+        if (rect.left < screenWidth / 2) {
+          setPopoverStyle({ left: 0, right: 'auto' });
+        } else {
+          setPopoverStyle({ right: 0, left: 'auto' });
+        }
       } else {
-        setPlacement('right');
+        // On phone/mobile: ensure the popover is strictly bounded within screen viewport.
+        // Starting point is kept at least 12px from left screen edge and never overflows right edge.
+        let targetScreenLeft = rect.left;
+        if (targetScreenLeft + popoverWidth > screenWidth - 12) {
+          targetScreenLeft = screenWidth - 12 - popoverWidth;
+        }
+        if (targetScreenLeft < 12) {
+          targetScreenLeft = 12;
+        }
+
+        const offsetLeft = Math.round(targetScreenLeft - rect.left);
+        setPopoverStyle({
+          left: `${offsetLeft}px`,
+          right: 'auto',
+        });
       }
     }
   };
 
   const handleToggle = () => {
-    determinePlacement();
+    updatePopoverPosition();
     setShowTooltip((prev) => !prev);
     if (onRefresh) onRefresh();
+  };
+
+  const handleMouseEnter = () => {
+    updatePopoverPosition();
+    setShowTooltip(true);
   };
 
   // Close smoothly when clicking or tapping outside on mobile/tablet/desktop
@@ -258,38 +271,34 @@ function NavbarVisitorBadge({
     <div
       ref={wrapperRef}
       className={`navbar-visitor-wrapper ${className}`}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={() => setShowTooltip(false)}
     >
       <button
         type="button"
         className="navbar-visitor-badge"
         onClick={handleToggle}
-        title={`Live Site Traffic: ${total.toLocaleString()} visitors (Click to refresh)`}
-        aria-label={`Total site visitors: ${total.toLocaleString()}`}
+        title={`Total Page Visitors: ${total.toLocaleString()} (Click to refresh)`}
+        aria-label={`Total page visitors: ${total.toLocaleString()}`}
       >
         <span className="visitor-pulse-dot" />
         <Icon name="user" size={13} />
         <span className="visitor-count-number">{total.toLocaleString()}</span>
-        <span className="visitor-label">Visitors</span>
       </button>
 
       {showTooltip && (
         <div
-          className={`visitor-stats-popover popover-align-${placement}`}
+          className="visitor-stats-popover"
+          style={popoverStyle}
           role="tooltip"
         >
           <div className="visitor-popover-header">
-            <strong>Community Traffic</strong>
+            <strong>Total Page Visitors</strong>
             <span className="popover-live-tag">LIVE</span>
           </div>
           <div className="visitor-popover-row">
             <span className="popover-dot green" />
-            <span>Today's Active:</span>
-            <strong>{today.toLocaleString()}</strong>
-          </div>
-          <div className="visitor-popover-row">
-            <span className="popover-dot purple" />
-            <span>Total Community:</span>
+            <span>Total Visitors:</span>
             <strong>{total.toLocaleString()}</strong>
           </div>
         </div>

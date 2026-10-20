@@ -5492,17 +5492,17 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
   top: calc(100% + 8px);
   right: 0;
   z-index: 100;
-  min-width: 215px;
+  min-width: 195px;
   width: max-content;
-  max-width: min(270px, calc(100vw - 24px));
-  padding: 14px 16px;
+  max-width: min(250px, calc(100vw - 24px));
+  padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--border-2);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   animation: slideDown 0.18s ease-out;
   box-sizing: border-box;
 }
@@ -6893,10 +6893,10 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
     position: absolute;
     top: calc(100% + 8px);
     z-index: 100;
-    min-width: 195px;
+    min-width: 180px;
     width: max-content;
-    max-width: min(250px, calc(100vw - 24px));
-    padding: 12px 14px;
+    max-width: min(240px, calc(100vw - 24px));
+    padding: 10px 12px;
     box-sizing: border-box;
   }
   .visitor-stats-popover.popover-align-left {
