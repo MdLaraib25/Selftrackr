@@ -11,7 +11,7 @@ import { asyncHandler, HttpError, parseBody } from '../middleware/errors.js';
 const router = Router();
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 50,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many sign-in attempts. Try again in 15 minutes.' },
