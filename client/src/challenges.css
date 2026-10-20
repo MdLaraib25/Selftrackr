@@ -1,0 +1,1565 @@
+/* Challenges Feature Styling */
+
+.challenges-page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.challenges-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.challenges-header-left h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.5px;
+  margin: 0 0 4px;
+}
+
+.challenges-header-left p {
+  font-size: 14px;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.challenges-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Join Code Header Bar */
+.challenges-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 4px 6px 4px 14px;
+  border-radius: 100px;
+  box-shadow: var(--shadow-xs);
+}
+
+.challenges-code-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink);
+  width: 140px;
+}
+
+.challenges-code-input::placeholder {
+  color: var(--ink-4);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.challenges-code-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.challenges-code-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.challenges-code-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Tabs */
+.challenges-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.challenges-tab-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: all 0.14s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.challenges-tab-btn:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.challenges-tab-btn.active {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.challenges-tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 100px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.challenges-tab-btn.active .challenges-tab-count {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Discover Search Filter */
+.challenges-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  color: var(--ink-3);
+}
+
+.challenges-search-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* Challenge Cards Stack */
+.challenges-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.challenge-row-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+
+.challenge-row-card:hover {
+  border-color: var(--border-2);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1.5px);
+}
+
+.challenge-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.challenge-card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.challenge-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.challenge-card-title-row h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.challenge-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 100px;
+  letter-spacing: 0.4px;
+}
+
+.challenge-badge.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.challenge-badge.closed {
+  background: var(--surface-3);
+  color: var(--ink-4);
+}
+
+.challenge-badge.private {
+  background: rgba(147, 51, 234, 0.12);
+  color: #9333ea;
+}
+
+.challenge-badge.organizer {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+}
+
+.challenge-card-desc {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  margin: 0 0 10px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.challenge-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--ink-4);
+  flex-wrap: wrap;
+}
+
+.challenge-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.challenge-meta-item strong {
+  color: var(--ink-2);
+}
+
+.challenge-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Detail View Layout */
+.challenge-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.challenge-detail-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.challenge-detail-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.challenge-detail-title-group h1 {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 4px 0 6px;
+  letter-spacing: -0.5px;
+}
+
+.challenge-detail-desc {
+  font-size: 14.5px;
+  color: var(--ink-3);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Join Code Display Pill */
+.challenge-join-code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px dashed var(--accent);
+  padding: 6px 12px;
+  border-radius: var(--r-md);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.challenge-join-code-pill button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  transition: color 0.12s;
+}
+
+.challenge-join-code-pill button:hover {
+  color: var(--ink);
+}
+
+/* Superbike Progress Bar in Challenge Header */
+.challenge-progress-section {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.challenge-progress-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.challenge-progress-labels strong {
+  color: var(--ink);
+}
+
+/* Day Selector Horizontal Scroll */
+.challenge-days-selector-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scrollbar-width: thin;
+}
+
+.challenge-day-pill-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 68px;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.challenge-day-pill-btn:hover {
+  border-color: var(--border-2);
+  color: var(--ink);
+}
+
+.challenge-day-pill-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+.challenge-day-pill-btn.locked {
+  opacity: 0.55;
+}
+
+.challenge-day-pill-btn.today-highlight {
+  border-color: var(--accent);
+}
+
+.day-pill-date {
+  font-size: 10.5px;
+  opacity: 0.8;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* Day Tasks Card */
+.challenge-day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.challenge-day-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+
+.challenge-announcement-box {
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+.challenge-task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  transition: border-color 0.14s;
+}
+
+.challenge-task-row.task-completed {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent-dim) 40%, var(--surface));
+}
+
+.challenge-task-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.challenge-task-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.challenge-task-completed .challenge-task-title {
+  text-decoration: line-through;
+  color: var(--ink-4);
+}
+
+.challenge-task-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  width: fit-content;
+}
+
+.challenge-task-link:hover {
+  text-decoration: underline;
+}
+
+.challenge-task-note-box {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.challenge-task-note-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--ink);
+  outline: none;
+}
+
+.challenge-task-note-input:focus {
+  border-color: var(--accent);
+}
+
+/* Progress Matrix Table */
+.progress-matrix-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.progress-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.progress-matrix-table th,
+.progress-matrix-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.progress-matrix-table th {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.matrix-cell-complete {
+  background: rgba(34, 197, 94, 0.15);
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.matrix-cell-partial {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+}
+
+.matrix-cell-empty {
+  color: var(--ink-4);
+}
+
+/* Bulk Add Textarea */
+.bulk-tasks-textarea {
+  width: 100%;
+  height: 120px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--ink);
+  outline: none;
+  resize: vertical;
+}
+
+.bulk-tasks-textarea:focus {
+  border-color: var(--accent);
+}
+
+/* ─── Prominent Author Badge on Cards ─────────────────────────────── */
+.challenge-card-author-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.author-tag-prefix {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  color: var(--ink-4);
+}
+
+.author-tag-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.author-tag-handle {
+  color: var(--ink-4);
+  font-size: 12px;
+}
+
+/* ─── Direct Join Code Badge on Created Card ───────────────────────── */
+.card-direct-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 4px 10px;
+  margin-top: 8px;
+  width: fit-content;
+}
+
+.card-direct-code-badge .code-label {
+  font-size: 11.5px;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.card-direct-code-badge .code-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+.card-direct-code-badge .code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.card-direct-code-badge .code-copy-btn:hover {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+/* ─── Enrolled Members List & Moderation ──────────────────────────── */
+.challenge-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.challenge-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  transition: all 0.15s ease;
+}
+
+.challenge-member-row:hover {
+  border-color: var(--border-hover, var(--border));
+}
+
+.member-avatar-col {
+  flex-shrink: 0;
+}
+
+.member-avatar-squircle {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-subtle, rgba(234, 179, 8, 0.12));
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  border: 1px solid var(--border);
+}
+
+.member-info-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.member-full-name {
+  font-size: 14.5px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.member-username {
+  font-size: 12.5px;
+  color: var(--ink-4);
+}
+
+.member-sub-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.member-progress-col {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+}
+
+.member-mini-progress-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--surface);
+  border-radius: 100px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.member-mini-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 100px;
+  transition: width 0.3s ease;
+}
+
+.member-pct-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.member-actions-col {
+  flex-shrink: 0;
+}
+
+.member-ban-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--r-sm);
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.member-ban-btn:hover {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+/* ─── Day Picker & Fast Dropdown Selector ────────────────────────── */
+.challenge-day-picker-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.day-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.day-picker-title h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.day-picker-dropdown-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.day-picker-dropdown-wrap label {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.day-jump-select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+  cursor: pointer;
+}
+
+.day-jump-select:focus {
+  border-color: var(--accent);
+}
+
+.pill-day-num {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pill-today-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  background: rgba(34, 197, 94, 0.18);
+  color: #16a34a;
+  padding: 1px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.challenge-day-pill-btn.active .pill-today-tag {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.pill-task-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-4);
+}
+
+.challenge-day-pill-btn.active .pill-task-badge {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ─── Task Sequence Stack (One by One) ────────────────────────────── */
+.challenge-tasks-sequence {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.challenge-task-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.challenge-task-card:hover {
+  border-color: var(--border-hover, var(--border));
+}
+
+.challenge-task-card.task-completed {
+  background: color-mix(in srgb, var(--accent-dim, #22c55e) 15%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.task-seq-badge {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.task-main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.task-title-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.task-completed .task-title-text {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.task-est-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+
+.task-links-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.task-external-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 10px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.problem-link-pill {
+  background: rgba(59, 130, 246, 0.1);
+  color: #2563eb;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.problem-link-pill:hover {
+  background: rgba(59, 130, 246, 0.2);
+  text-decoration: underline;
+}
+
+.resource-link-pill {
+  background: rgba(168, 85, 247, 0.1);
+  color: #9333ea;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+}
+
+.resource-link-pill:hover {
+  background: rgba(168, 85, 247, 0.2);
+  text-decoration: underline;
+}
+
+.task-info-snippet {
+  font-size: 13px;
+  color: var(--ink-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.task-checkin-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.task-delete-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--ink-4);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.task-delete-btn:hover {
+  color: #ef4444;
+}
+
+.empty-day-tasks-box {
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-4);
+}
+
+.empty-day-tasks-box p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+/* ─── Simple 4-Field "Plan Task for Day N" Card ───────────────────── */
+.add-task-card {
+  border: 1.5px dashed var(--border-2, var(--border));
+  background: var(--surface);
+  margin-top: 8px;
+}
+
+.field-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+
+.add-task-clean-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.clean-input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  color: var(--ink);
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+
+.clean-input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.add-task-grid-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 130px;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .add-task-grid-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.minutes-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.minutes-input-wrap input {
+  padding-right: 48px;
+}
+
+.minutes-suffix {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  color: var(--ink-4);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.add-task-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+/* ─── Start Date Widget & Planning Onwards ────────────────────────── */
+.challenge-start-date-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.start-date-label {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.start-date-badge {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+}
+
+.start-date-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.start-date-badge-btn:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.start-date-input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clean-date-input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--ink);
+  outline: none;
+}
+
+.clean-date-input:focus {
+  border-color: var(--accent);
+}
+
+.primary-button-sm {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-button-sm {
+  background: var(--surface-2);
+  color: var(--ink-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pill-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+
+.pill-date-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  line-height: 1.1;
+  margin: 1px 0;
+}
+
+.challenge-day-pill-btn.active .pill-date-sub {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.today-highlight {
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 1px #22c55e33;
+}
+
+.add-task-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.add-task-hint-text {
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+/* ─── Dedicated Create Challenge Page View ────────────────────────── */
+.create-challenge-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.create-challenge-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.create-stepper-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.create-stepper-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stepper-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-4);
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.stepper-pill.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  font-weight: 700;
+}
+
+.stepper-pill.completed {
+  color: #16a34a;
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.create-success-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 0;
+  gap: 12px;
+}
+
+.create-success-icon {
+  font-size: 44px;
+  margin-bottom: 4px;
+}
+
+.create-code-highlight-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--surface-2);
+  border: 1px dashed var(--accent);
+  border-radius: var(--r-lg);
+  padding: 14px 20px;
+  margin: 12px 0 20px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.create-code-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 3px;
+}
+
+/* ─── Modern Challenge Leaderboard ────────────────────────────────── */
+.challenge-leaderboard-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 22px 26px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.challenge-leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.challenge-leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.challenge-leader-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+.challenge-leader-row:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.challenge-leader-row.is-current-user {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.challenge-rank-box {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+}
+
+.challenge-rank-box.rank-1 {
+  background: linear-gradient(135deg, #fef08a, #eab308);
+  color: #713f12;
+  border-color: #ca8a04;
+  box-shadow: 0 2px 8px rgba(234, 179, 8, 0.35);
+}
+
+.challenge-rank-box.rank-2 {
+  background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+  color: #1e293b;
+  border-color: #64748b;
+  box-shadow: 0 2px 8px rgba(148, 163, 184, 0.3);
+}
+
+.challenge-rank-box.rank-3 {
+  background: linear-gradient(135deg, #fed7aa, #f97316);
+  color: #431407;
+  border-color: #ea580c;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+}
+
+.challenge-leader-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  flex-shrink: 0;
+}
+
+.challenge-leader-user-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.challenge-leader-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.challenge-leader-fullname {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.challenge-leader-username {
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+.challenge-leader-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.challenge-leader-profession-pill {
+  font-size: 11px;
+  color: var(--ink-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.challenge-leader-stats-col {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.challenge-leader-prog-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 140px;
+}
+
+@media (max-width: 640px) {
+  .challenge-leader-prog-bar-wrap {
+    display: none;
+  }
+}
+
+.challenge-leader-prog-bar-track {
+  width: 100%;
+  height: 6px;
+  background: var(--surface);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.challenge-leader-prog-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.challenge-leader-prog-pct {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 44px;
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.challenge-leader-tasks-done {
+  font-size: 11.5px;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+
+.challenge-leader-streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
