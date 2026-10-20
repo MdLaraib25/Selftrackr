@@ -278,7 +278,6 @@ function NavbarVisitorBadge({
         type="button"
         className="navbar-visitor-badge"
         onClick={handleToggle}
-        title={`Total Page Visitors: ${total.toLocaleString()} (Click to refresh)`}
         aria-label={`Total page visitors: ${total.toLocaleString()}`}
       >
         <span className="visitor-pulse-dot" />
