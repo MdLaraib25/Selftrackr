@@ -1630,7 +1630,7 @@ function App() {
             <NavbarVisitorBadge stats={visitorStats} onRefresh={recordAndFetchVisitors} />
 
             {/* Live Clock & Date Badge: Compulsory on all pages except Profile page */}
-            {page !== 'profile' && <LiveClockDateBadge now={now} />}
+            <LiveClockDateBadge now={now} />
 
             {/* Focus Mode button (Gold accent glow pill like MCP button in screenshot) */}
             <button
@@ -3511,6 +3511,20 @@ function ProfilePage({ data, loading, token, onRefresh, onMessage, onError, onSi
   const activeDaysInMonth = recentActivity.filter((d) => d.activeTasks > 0).length;
   const recentHours = Math.round((recentActivity.reduce((s, d) => s + d.completedMinutes, 0) / 60) * 10) / 10;
 
+  // Heatmap scroll ref to ensure current month & today's progress are visible by default
+  const heatmapScrollRef = useRef<HTMLDivElement>(null);
+  const [fitWholeYear, setFitWholeYear] = useState(() => {
+    return localStorage.getItem('selftrackr_heatmap_fit') === 'true';
+  });
+
+  const toggleFitWholeYear = () => {
+    setFitWholeYear((prev) => {
+      const next = !prev;
+      localStorage.setItem('selftrackr_heatmap_fit', String(next));
+      return next;
+    });
+  };
+
   // ── LeetCode Heatmap: Rolling 365 Days Grouped by Month Clusters ──
   interface HeatMonthGroup {
     key: string;
@@ -3612,6 +3626,16 @@ function ProfilePage({ data, loading, token, onRefresh, onMessage, onError, onSi
 
     return groups;
   }, [heatmap]);
+
+  useEffect(() => {
+    // When month groups load, scroll to the end (current month / today) so recent progress is visible immediately
+    if (heatmapScrollRef.current && !fitWholeYear) {
+      const el = heatmapScrollRef.current;
+      requestAnimationFrame(() => {
+        el.scrollLeft = el.scrollWidth;
+      });
+    }
+  }, [leetCodeMonthGroups, fitWholeYear]);
 
   const heatLevel = (d: HeatDay | null) => {
     if (!d || (d.activeTasks === 0 && d.completedMinutes === 0)) return 0;
@@ -3948,6 +3972,16 @@ function ProfilePage({ data, loading, token, onRefresh, onMessage, onError, onSi
               </div>
 
               <div className="lc-header-right">
+                <button
+                  type="button"
+                  className={`lc-view-mode-btn ${fitWholeYear ? 'active' : ''}`}
+                  onClick={toggleFitWholeYear}
+                  title={fitWholeYear ? 'Switch to detailed scroll view' : 'Fit entire 1 year in card with no sliders'}
+                  aria-pressed={fitWholeYear}
+                >
+                  <Icon name="spark" size={11} />
+                  <span>{fitWholeYear ? 'Full Year Fit' : 'Fit Whole Year'}</span>
+                </button>
                 <div className="lc-stat-item">
                   <span className="lc-stat-label">Total active days:</span>
                   <span className="lc-stat-val">{activeDaysInYear}</span>
@@ -3959,8 +3993,11 @@ function ProfilePage({ data, loading, token, onRefresh, onMessage, onError, onSi
               </div>
             </div>
 
-            <div className="lc-heatmap-scroll">
-              <div className="lc-heatmap-months-container">
+            <div
+              className={`lc-heatmap-scroll ${fitWholeYear ? 'lc-heatmap-scroll-fit' : ''}`}
+              ref={heatmapScrollRef}
+            >
+              <div className={`lc-heatmap-months-container ${fitWholeYear ? 'lc-heatmap-months-fit' : ''}`}>
                 {leetCodeMonthGroups.map((mg) => (
                   <div className="lc-month-group" key={mg.key}>
                     <div className="lc-month-weeks">

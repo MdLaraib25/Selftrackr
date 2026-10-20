@@ -2333,11 +2333,38 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   font-size: 14px;
 }
 
+.lc-view-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.lc-view-mode-btn:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+  border-color: var(--border-2);
+}
+.lc-view-mode-btn.active {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
 .lc-heatmap-scroll {
   width: 100%;
   overflow-x: auto;
   padding: 6px 0 10px;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 .lc-heatmap-months-container {
@@ -2346,6 +2373,58 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
   gap: 11px;
   min-width: 100%;
   justify-content: space-between;
+}
+
+/* On Desktop / Laptops / Tablets: The whole 1 year fits cleanly across the card without sliders! */
+@media (min-width: 820px) {
+  .lc-heatmap-scroll {
+    overflow-x: visible;
+  }
+  .lc-heatmap-months-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    gap: clamp(3px, 0.6vw, 8px);
+  }
+  .lc-month-weeks {
+    gap: clamp(1px, 0.2vw, 2.5px);
+  }
+  .lc-week-col {
+    gap: clamp(1px, 0.2vw, 2.5px);
+  }
+  .lc-heat-cell, .heat-cell {
+    width: clamp(8px, 1.05vw, 12px);
+    height: clamp(8px, 1.05vw, 12px);
+  }
+}
+
+/* Fit Whole Year Mode (Zero horizontal scrolling on any screen!) */
+.lc-heatmap-scroll-fit {
+  overflow-x: hidden !important;
+  width: 100% !important;
+}
+.lc-heatmap-months-fit {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  justify-content: space-between !important;
+  gap: clamp(2px, 0.5vw, 6px) !important;
+}
+.lc-heatmap-months-fit .lc-month-weeks {
+  gap: clamp(1px, 0.18vw, 2px) !important;
+}
+.lc-heatmap-months-fit .lc-week-col {
+  gap: clamp(1px, 0.18vw, 2px) !important;
+}
+.lc-heatmap-months-fit .lc-heat-cell,
+.lc-heatmap-months-fit .heat-cell {
+  width: clamp(5px, 0.8vw, 12px) !important;
+  height: clamp(5px, 0.8vw, 12px) !important;
+  border-radius: 1.5px !important;
+}
+.lc-heatmap-months-fit .lc-month-label {
+  font-size: clamp(8px, 0.9vw, 11px) !important;
 }
 
 .lc-month-group {
