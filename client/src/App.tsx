@@ -204,21 +204,66 @@ function NavbarVisitorBadge({
   className?: string;
 }) {
   const [showTooltip, setShowTooltip] = useState(false);
+  const [placement, setPlacement] = useState<'left' | 'right'>('right');
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const total = stats?.totalVisitors ?? 1;
   const today = stats?.todayVisitors ?? 1;
 
+  const determinePlacement = () => {
+    if (wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect();
+      const popoverWidth = 220;
+      const screenWidth = window.innerWidth;
+
+      // If opening rightward (left: 0) would overflow off the right edge of the screen:
+      if (rect.left + popoverWidth > screenWidth - 12) {
+        setPlacement('right');
+      }
+      // If opening leftward (right: 0) would overflow off the left edge of the screen:
+      else if (rect.right - popoverWidth < 12) {
+        setPlacement('left');
+      }
+      // Otherwise, position towards the side with more room
+      else if (rect.left + rect.width / 2 < screenWidth / 2) {
+        setPlacement('left');
+      } else {
+        setPlacement('right');
+      }
+    }
+  };
+
+  const handleToggle = () => {
+    determinePlacement();
+    setShowTooltip((prev) => !prev);
+    if (onRefresh) onRefresh();
+  };
+
+  // Close smoothly when clicking or tapping outside on mobile/tablet/desktop
+  useEffect(() => {
+    if (!showTooltip) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setShowTooltip(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [showTooltip]);
+
   return (
     <div
+      ref={wrapperRef}
       className={`navbar-visitor-wrapper ${className}`}
       onMouseLeave={() => setShowTooltip(false)}
     >
       <button
         type="button"
         className="navbar-visitor-badge"
-        onClick={() => {
-          setShowTooltip(!showTooltip);
-          if (onRefresh) onRefresh();
-        }}
+        onClick={handleToggle}
         title={`Live Site Traffic: ${total.toLocaleString()} visitors (Click to refresh)`}
         aria-label={`Total site visitors: ${total.toLocaleString()}`}
       >
@@ -229,7 +274,10 @@ function NavbarVisitorBadge({
       </button>
 
       {showTooltip && (
-        <div className="visitor-stats-popover">
+        <div
+          className={`visitor-stats-popover popover-align-${placement}`}
+          role="tooltip"
+        >
           <div className="visitor-popover-header">
             <strong>Community Traffic</strong>
             <span className="popover-live-tag">LIVE</span>
