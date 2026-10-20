@@ -250,8 +250,17 @@ function NavbarVisitorBadge({
 }
 
 /* ─── Helpers ────────────────────────────────────────────────────────────── */
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+function getApiUrl(path: string): string {
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return API_BASE_URL ? `${API_BASE_URL}${cleanPath}` : cleanPath;
+}
+
 async function api<T>(path: string, token: string | null, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
+  const url = getApiUrl(path);
+  const response = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',

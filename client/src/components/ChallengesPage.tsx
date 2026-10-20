@@ -144,7 +144,13 @@ export function ChallengesPage({
 
   /* ─── API Helper ───────────────────────────────────────────────────────── */
   const apiCall = useCallback(async <T,>(path: string, options: RequestInit = {}): Promise<T> => {
-    const res = await fetch(path, {
+    const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    const cleanPath = path.startsWith('/') ? path : `/${path}`;
+    const url = path.startsWith('http://') || path.startsWith('https://')
+      ? path
+      : apiBase ? `${apiBase}${cleanPath}` : cleanPath;
+
+    const res = await fetch(url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',

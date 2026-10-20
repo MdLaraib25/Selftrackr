@@ -1,0 +1,14 @@
+{
+  "name": "selftrackr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selftrackr - Developer Discipline & Productivity Tracker",
+  "scripts": {
+    "build": "npm --prefix client run build",
+    "client:dev": "npm --prefix client run dev",
+    "client:build": "npm --prefix client run build",
+    "server:dev": "npm --prefix server run dev",
+    "server:build": "npm --prefix server run build",
+    "server:start": "npm --prefix server run start"
+  }
+}
