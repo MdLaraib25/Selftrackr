@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { ChallengesPage } from './components/ChallengesPage';
 import { ShareStudioWidget } from './components/ShareCardStudio';
 
@@ -1884,6 +1885,7 @@ function App() {
           </div>
         </footer>
       </div>
+      <Analytics />
     </div>
   );
 }
@@ -2012,7 +2014,7 @@ function AuthScreen({
   );
 }
 
-/* ─── Status Tag ─────────────────────────────────────────────────────────── */
+/* ─── Status Tag ──────────────────────────────────────────────��──────────── */
 function TaskStatusTag({ task, onChange, compact = false, disabled = false }: {
   task: Task; onChange: (task: Task, status: TaskTag, progress?: number) => void; compact?: boolean; disabled?: boolean;
 }) {
