@@ -4,7 +4,6 @@
   "private": true,
   "description": "Selftrackr - Developer Discipline & Productivity Tracker",
   "scripts": {
-    "postinstall": "cd server && npm install",
     "build": "cd server && npm install && npm run build",
     "start": "cd server && npm start",
     "server:dev": "npm --prefix server run dev",
