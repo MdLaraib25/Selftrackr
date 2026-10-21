@@ -4,12 +4,64 @@ import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 let appInstance: App | null = null;
 let authInstance: Auth | null = null;
 
+function sanitizeServiceAccountJson(rawInput?: string): Record<string, any> | null {
+  if (!rawInput) return null;
+  let raw = rawInput.trim();
+  if (!raw) return null;
+
+  // 1. Strip surrounding single or double quotes added by some environment wrappers
+  if ((raw.startsWith("'") && raw.endsWith("'")) || (raw.startsWith('"') && raw.endsWith('"'))) {
+    raw = raw.slice(1, -1).trim();
+  }
+
+  // 2. Decode base64 if provided in base64 format
+  if (!raw.startsWith('{') && raw.length > 50) {
+    try {
+      const decoded = Buffer.from(raw, 'base64').toString('utf8').trim();
+      if (decoded.startsWith('{')) {
+        raw = decoded;
+      }
+    } catch {
+      // Not base64, proceed with raw
+    }
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    // Unescape literal \n in private_key if needed
+    if (parsed.private_key && typeof parsed.private_key === 'string' && parsed.private_key.includes('\\n')) {
+      parsed.private_key = parsed.private_key.replace(/\\n/g, '\n');
+    }
+    return parsed;
+  } catch (err) {
+    console.error('[AUTH ERROR] Failed to parse FIREBASE_SERVICE_ACCOUNT JSON:', err);
+    return null;
+  }
+}
+
 export function isFirebaseConfigured(): boolean {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const parsed = sanitizeServiceAccountJson(process.env.FIREBASE_SERVICE_ACCOUNT);
+    if (parsed?.project_id && parsed?.client_email && parsed?.private_key) {
+      return true;
+    }
+  }
+
   return Boolean(
-    process.env.FIREBASE_SERVICE_ACCOUNT ||
     (process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) ||
     process.env.GOOGLE_APPLICATION_CREDENTIALS
   );
+}
+
+export function getFirebaseProjectId(): string | null {
+  if (process.env.FIREBASE_PROJECT_ID) {
+    return process.env.FIREBASE_PROJECT_ID;
+  }
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const parsed = sanitizeServiceAccountJson(process.env.FIREBASE_SERVICE_ACCOUNT);
+    return parsed?.project_id || null;
+  }
+  return null;
 }
 
 export function getFirebaseAdminAuth(): Auth {
@@ -22,19 +74,19 @@ export function getFirebaseAdminAuth(): Auth {
   }
 
   // 1. Check for single JSON string in FIREBASE_SERVICE_ACCOUNT
-  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
-  if (serviceAccountJson) {
-    try {
-      const parsed = JSON.parse(serviceAccountJson);
-      appInstance = initializeApp({
-        credential: cert(parsed),
-      });
-      authInstance = getAuth(appInstance);
-      return authInstance;
-    } catch (err) {
-      console.error('Failed to parse FIREBASE_SERVICE_ACCOUNT JSON:', err);
-      throw new Error('Invalid JSON format in FIREBASE_SERVICE_ACCOUNT environment variable.');
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const parsed = sanitizeServiceAccountJson(process.env.FIREBASE_SERVICE_ACCOUNT);
+    if (!parsed) {
+      throw new Error(
+        'Invalid JSON format in FIREBASE_SERVICE_ACCOUNT environment variable. Please check your Railway variables.'
+      );
     }
+    appInstance = initializeApp({
+      credential: cert(parsed),
+      projectId: parsed.project_id,
+    });
+    authInstance = getAuth(appInstance);
+    return authInstance;
   }
 
   // 2. Check for discrete environment variables
@@ -43,7 +95,6 @@ export function getFirebaseAdminAuth(): Auth {
   let privateKey = process.env.FIREBASE_PRIVATE_KEY;
 
   if (projectId && clientEmail && privateKey) {
-    // Unescape literal \n in private key if present from environment string
     if (privateKey.includes('\\n')) {
       privateKey = privateKey.replace(/\\n/g, '\n');
     }
@@ -54,6 +105,7 @@ export function getFirebaseAdminAuth(): Auth {
         clientEmail,
         privateKey,
       }),
+      projectId,
     });
     authInstance = getAuth(appInstance);
     return authInstance;

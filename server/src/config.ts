@@ -1,4 +1,4 @@
-import { isFirebaseConfigured } from './firebase.js';
+import { isFirebaseConfigured, getFirebaseProjectId } from './firebase.js';
 
 export function assertConfiguration(): void {
   if (!process.env.DATABASE_URL) {
@@ -9,12 +9,13 @@ export function assertConfiguration(): void {
   const hasJwtSecret = Boolean(process.env.JWT_SECRET && Buffer.byteLength(process.env.JWT_SECRET) >= 32);
 
   if (hasFirebase) {
-    console.log('Firebase Admin authentication is configured.');
+    const projectId = getFirebaseProjectId();
+    console.log(`[AUTH] Firebase Admin authentication is active (Project ID: ${projectId ?? 'unknown'}).`);
   } else if (hasJwtSecret) {
-    console.log('Legacy JWT authentication is active.');
+    console.log('[AUTH] Legacy JWT authentication is active.');
   } else {
     console.warn(
-      'WARNING: Neither Firebase Admin credentials nor a 32+ char JWT_SECRET were detected. ' +
+      '[AUTH WARNING] Neither valid Firebase Admin credentials nor a 32+ char JWT_SECRET were detected. ' +
       'Please configure FIREBASE_SERVICE_ACCOUNT (or FIREBASE_PROJECT_ID/CLIENT_EMAIL/PRIVATE_KEY) in your environment.'
     );
   }

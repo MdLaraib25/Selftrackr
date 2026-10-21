@@ -1,10 +1,13 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { pool } from './src/db.js';
-import { resolveOrCreateFirebaseUser } from './src/middleware/auth.js';
+import { resolveOrCreateFirebaseUser, requireAuth } from './src/middleware/auth.js';
 import { HttpError } from './src/middleware/errors.js';
+import { isFirebaseConfigured, getFirebaseProjectId } from './src/firebase.js';
 import type { DecodedIdToken } from 'firebase-admin/auth';
+import type { Request, Response, NextFunction } from 'express';
 
 async function runAuthTests() {
   console.log('--- STARTING FIREBASE AUTH TEST SUITE ---');
@@ -19,8 +22,8 @@ async function runAuthTests() {
     auth_time: Math.floor(Date.now() / 1000),
     iat: Math.floor(Date.now() / 1000),
     exp: Math.floor(Date.now() / 1000) + 3600,
-    aud: 'selftrackr',
-    iss: 'https://securetoken.google.com/selftrackr',
+    aud: 'selftrackr-aeaf7',
+    iss: 'https://securetoken.google.com/selftrackr-aeaf7',
     sub: testUid,
     firebase: {
       identities: { 'google.com': [testUid] },
@@ -103,7 +106,34 @@ async function runAuthTests() {
     assert.equal(linkedUserId, legacyUser.rows[0].id, 'Linked user must preserve the original legacy UUID');
     console.log('✓ Explicit legacy account linking verified: original user data preserved');
 
-    // 5. Clean up test data safely
+    // 5. Test Token Detection in requireAuth Middleware (distinguishing Firebase RS256 vs legacy HS256)
+    // Construct an unverified Firebase RS256 token format
+    const headerB64 = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+    const payloadB64 = Buffer.from(
+      JSON.stringify({ iss: 'https://securetoken.google.com/selftrackr-aeaf7', aud: 'selftrackr-aeaf7', sub: 'user_123' })
+    ).toString('base64url');
+    const fakeFirebaseToken = `${headerB64}.${payloadB64}.fake_signature`;
+
+    let authErrorPassed: any = null;
+    const mockReq = {
+      header: (name: string) => (name.toLowerCase() === 'authorization' ? `Bearer ${fakeFirebaseToken}` : undefined),
+    } as unknown as Request;
+    const mockRes = {} as Response;
+    const mockNext: NextFunction = (err?: any) => {
+      authErrorPassed = err;
+    };
+
+    await requireAuth(mockReq, mockRes, mockNext);
+    assert.ok(authErrorPassed instanceof HttpError, 'Firebase token verification must reject invalid signature');
+    // It should NOT fall back to legacy message "Your session is invalid or expired."
+    assert.notEqual(
+      authErrorPassed.message,
+      'Your session is invalid or expired.',
+      'Firebase token failure must not be masked as legacy JWT session expired error'
+    );
+    console.log('✓ Token type differentiation verified: Firebase tokens are not masked as legacy JWT errors');
+
+    // 6. Clean up test data safely
     await pool.query('DELETE FROM users WHERE id IN ($1, $2)', [userId1, legacyUser.rows[0].id]);
     console.log('✓ Test data cleaned up safely');
 

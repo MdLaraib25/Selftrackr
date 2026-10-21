@@ -334,7 +334,17 @@ async function api<T>(path: string, token: string | null, options: RequestInit =
   const url = getApiUrl(path);
 
   let activeToken = token;
-  if (auth?.currentUser) {
+  const isPublicAuthRoute = path.startsWith('/api/auth/login') || path.startsWith('/api/auth/register');
+
+  if (isPublicAuthRoute) {
+    activeToken = null;
+  } else if (!activeToken && auth?.currentUser) {
+    try {
+      activeToken = await auth.currentUser.getIdToken();
+    } catch {
+      // Fallback
+    }
+  } else if (activeToken && auth?.currentUser) {
     try {
       activeToken = await auth.currentUser.getIdToken();
     } catch {

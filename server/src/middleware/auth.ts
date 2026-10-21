@@ -98,15 +98,39 @@ export const requireAuth: RequestHandler = async (request, _response, next) => {
     return;
   }
 
-  // 1. Try Firebase Admin token verification if configured
-  if (isFirebaseConfigured()) {
-    let decoded: DecodedIdToken | null = null;
-    let isFirebaseToken = false;
+  // Inspect the token format to distinguish Firebase ID tokens from legacy tokens
+  const unverified = jwt.decode(token, { complete: true }) as {
+    header?: { alg?: string; kid?: string; typ?: string };
+    payload?: { iss?: string; aud?: string; sub?: string };
+  } | null;
 
+  const isFirebaseToken = Boolean(
+    unverified?.header?.alg === 'RS256' ||
+    unverified?.payload?.iss?.startsWith('https://securetoken.google.com/')
+  );
+
+  // 1. Process as Firebase ID Token
+  if (isFirebaseToken) {
+    if (!isFirebaseConfigured()) {
+      console.error(
+        '[AUTH ERROR] Received Firebase ID token, but Firebase Admin credentials are not configured on the server. ' +
+        'Please verify FIREBASE_SERVICE_ACCOUNT in Railway variables.'
+      );
+      next(
+        new HttpError(
+          500,
+          'Authentication service configuration error on server. Please verify FIREBASE_SERVICE_ACCOUNT is set.',
+          { code: 'FIREBASE_NOT_CONFIGURED' }
+        )
+      );
+      return;
+    }
+
+    let decoded: DecodedIdToken;
     try {
       decoded = await verifyFirebaseToken(token);
-      isFirebaseToken = true;
     } catch (firebaseErr: any) {
+      console.error('[AUTH ERROR] Firebase ID token verification failed:', firebaseErr?.code || firebaseErr?.message);
       if (firebaseErr?.code === 'auth/id-token-expired') {
         next(new HttpError(401, 'Your session has expired. Please sign in again.'));
         return;
@@ -115,37 +139,41 @@ export const requireAuth: RequestHandler = async (request, _response, next) => {
         next(new HttpError(401, 'Your session was revoked. Please sign in again.'));
         return;
       }
-      // If verification failed with another code, it might be a legacy token, so continue below
+      next(
+        new HttpError(401, 'Authentication token is invalid.', {
+          code: firebaseErr?.code || 'INVALID_TOKEN',
+          message: firebaseErr?.message,
+        })
+      );
+      return;
     }
 
-    if (isFirebaseToken && decoded) {
-      // Require email verification for password accounts
-      const isPasswordProvider = decoded.firebase?.sign_in_provider === 'password';
-      if (isPasswordProvider && !decoded.email_verified) {
-        next(
-          new HttpError(
-            403,
-            'Please verify your email address to access Selftrackr. Check your inbox for the verification link.',
-            { code: 'EMAIL_NOT_VERIFIED' }
-          )
-        );
-        return;
-      }
+    // Require email verification for password accounts
+    const isPasswordProvider = decoded.firebase?.sign_in_provider === 'password';
+    if (isPasswordProvider && !decoded.email_verified) {
+      next(
+        new HttpError(
+          403,
+          'Please verify your email address to access Selftrackr. Check your inbox for the verification link.',
+          { code: 'EMAIL_NOT_VERIFIED' }
+        )
+      );
+      return;
+    }
 
-      try {
-        const userId = await resolveOrCreateFirebaseUser(decoded);
-        request.userId = userId;
-        request.firebaseUser = decoded;
-        next();
-        return;
-      } catch (userResolutionErr) {
-        next(userResolutionErr);
-        return;
-      }
+    try {
+      const userId = await resolveOrCreateFirebaseUser(decoded);
+      request.userId = userId;
+      request.firebaseUser = decoded;
+      next();
+      return;
+    } catch (userResolutionErr) {
+      next(userResolutionErr);
+      return;
     }
   }
 
-  // 2. Fallback to legacy JWT verification (to preserve existing sessions during migration)
+  // 2. Process as legacy JWT (for existing sessions)
   try {
     const payload = jwt.verify(token, jwtSecret(), {
       algorithms: ['HS256'],

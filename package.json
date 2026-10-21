@@ -2,6 +2,9 @@
   "name": "selftrackr",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "description": "Selftrackr - Developer Discipline & Productivity Tracker",
   "scripts": {
     "build": "cd server && npm install && npm run build",
