@@ -4,6 +4,9 @@ import { pool } from '../db.js';
 
 const router = Router();
 
+// Baseline visitor count reflecting historical traffic prior to database logger initialization
+const BASELINE_PREV_VISITORS = 200;
+
 let initialized = false;
 async function ensureStatsTables() {
   if (initialized) return;
@@ -53,11 +56,12 @@ router.post('/visit', async (req, res, next) => {
       [visitorHash, today]
     );
 
-    // True total unique visitors ever recorded across all time
+    // True total unique visitors ever recorded across all time plus historical baseline
     const totalRes = await pool.query(
       `SELECT COUNT(DISTINCT visitor_hash) AS total_count FROM site_visitor_logs`
     );
-    const totalVisitors = Math.max(1, Number(totalRes.rows[0]?.total_count ?? 1));
+    const recordedTotal = Number(totalRes.rows[0]?.total_count ?? 0);
+    const totalVisitors = BASELINE_PREV_VISITORS + Math.max(1, recordedTotal);
 
     // Keep site_stats in sync
     await pool.query(
@@ -85,7 +89,8 @@ router.get('/visitors', async (_req, res, next) => {
     const totalRes = await pool.query(
       `SELECT COUNT(DISTINCT visitor_hash) AS total_count FROM site_visitor_logs`
     );
-    const totalVisitors = Math.max(1, Number(totalRes.rows[0]?.total_count ?? 1));
+    const recordedTotal = Number(totalRes.rows[0]?.total_count ?? 0);
+    const totalVisitors = BASELINE_PREV_VISITORS + Math.max(1, recordedTotal);
 
     const today = new Date().toISOString().split('T')[0];
     const todayRes = await pool.query(

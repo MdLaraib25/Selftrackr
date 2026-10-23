@@ -209,6 +209,8 @@ interface VisitorStats {
   todayVisitors: number;
 }
 
+const BASELINE_PREV_VISITORS = 200;
+
 function NavbarVisitorBadge({
   stats,
   onRefresh,
@@ -221,7 +223,8 @@ function NavbarVisitorBadge({
   const [showTooltip, setShowTooltip] = useState(false);
   const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({});
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const total = stats?.totalVisitors ?? 1;
+  const rawTotal = stats?.totalVisitors ?? 0;
+  const total = rawTotal >= BASELINE_PREV_VISITORS ? rawTotal : rawTotal + BASELINE_PREV_VISITORS;
 
   const updatePopoverPosition = () => {
     if (wrapperRef.current) {
@@ -295,9 +298,7 @@ function NavbarVisitorBadge({
         onClick={handleToggle}
         aria-label={`Total page visitors: ${total.toLocaleString()}`}
       >
-        <span className="visitor-pulse-dot" />
-        <Icon name="user" size={13} />
-        <span className="visitor-count-number">{total.toLocaleString()}</span>
+        <span className="visitor-badge-text">Visitors :{total.toLocaleString()}</span>
       </button>
 
       {showTooltip && (
@@ -308,13 +309,18 @@ function NavbarVisitorBadge({
         >
           <div className="visitor-popover-header">
             <strong>Total Page Visitors</strong>
-            <span className="popover-live-tag">LIVE</span>
+            <span className="popover-alltime-tag">ALL TIME</span>
           </div>
           <div className="visitor-popover-row">
-            <span className="popover-dot green" />
             <span>Total Visitors:</span>
             <strong>{total.toLocaleString()}</strong>
           </div>
+          {stats?.todayVisitors !== undefined && (
+            <div className="visitor-popover-row">
+              <span>Today:</span>
+              <strong>{stats.todayVisitors.toLocaleString()}</strong>
+            </div>
+          )}
         </div>
       )}
     </div>
