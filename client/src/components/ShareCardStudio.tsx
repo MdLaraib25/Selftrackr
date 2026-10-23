@@ -178,7 +178,7 @@ export function fmtMinutes(mins: number): string {
 export function renderShareCardCanvas(
   data: ShareCardData,
   theme: ShareTheme,
-  options?: { showProfileName?: boolean; profileFullName?: string }
+  _options?: { showProfileName?: boolean; profileFullName?: string }
 ): HTMLCanvasElement {
   const dpr = 2;
   const W = 1200;
@@ -355,7 +355,7 @@ export function renderShareCardCanvas(
     ctx.fillStyle = theme.subtext;
     ctx.font = '500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('✨ No tasks logged yet for this day. Plan and conquer on selftrackr.app', mx + cw / 2, curY + 46);
+    ctx.fillText('✨ No tasks logged yet for this day. Plan and conquer on https://selftrackr.vercel.app', mx + cw / 2, curY + 46);
     ctx.textAlign = 'left';
     curY += 92;
   } else {
@@ -453,11 +453,11 @@ export function renderShareCardCanvas(
     if (hasMore) {
       ctx.fillStyle = theme.subtext;
       ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-      ctx.fillText(`+ ${data.tasks.length - displayTasks.length} more tasks tracked on selftrackr.app`, mx + 42, curY + 18);
+      ctx.fillText(`+ ${data.tasks.length - displayTasks.length} more tasks tracked on https://selftrackr.vercel.app`, mx + 42, curY + 18);
     }
   }
 
-  // Footer / Verification Bar
+  // Footer: Centered Website Link
   const footDividerY = my + ch - 54;
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.beginPath();
@@ -467,25 +467,11 @@ export function renderShareCardCanvas(
 
   const footY = footDividerY + 28;
 
-  // Left: Brand link
+  // Centered website link (verified proof & profile name removed)
+  ctx.textAlign = 'center';
   ctx.fillStyle = theme.subtext;
   ctx.font = '600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('selftrackr.app', mx + 36, footY);
-
-  // Center: Verified Proof
-  ctx.fillStyle = theme.accent;
-  ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('⚡ Verified Daily Execution Proof', mx + cw / 2, footY);
-
-  // Right: Author Attribution
-  const author = (options?.showProfileName && options?.profileFullName?.trim()) ? options.profileFullName.trim() : null;
-  if (author) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = theme.text;
-    ctx.font = '600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText(`by ${author}`, mx + cw - 36, footY);
-  }
+  ctx.fillText('https://selftrackr.vercel.app', mx + cw / 2, footY);
   ctx.textAlign = 'left';
 
   return canvas;
@@ -566,7 +552,7 @@ export function generateTwitterText(data: ShareCardData): string {
     `${taskLines}${moreText}\n\n` +
     `Consistency compounds. Tracking daily momentum with @SelfTrackr 🚀\n` +
     `#BuildInPublic #100DaysOfCode #Productivity #SelfTrackr\n` +
-    `https://selftrackr.app`;
+    `https://selftrackr.vercel.app`;
 }
 
 /**
@@ -603,7 +589,7 @@ export function generateLinkedInText(data: ShareCardData, authorName?: string): 
     `🎯 Daily Milestones:\n` +
     `${taskLines}\n\n` +
     `Public accountability keeps the standard high. What did you move forward today?\n\n` +
-    `Track your daily momentum: https://selftrackr.app\n` +
+    `Track your daily momentum: https://selftrackr.vercel.app\n` +
     `#Productivity #BuildInPublic #SoftwareEngineering #Growth #SelfTrackr`;
 }
 
@@ -613,12 +599,12 @@ export function generateLinkedInText(data: ShareCardData, authorName?: string): 
 export function ShareCardPreview({
   data,
   theme,
-  showAuthor,
-  authorName,
+  showAuthor: _showAuthor,
+  authorName: _authorName,
 }: {
   data: ShareCardData;
   theme: ShareTheme;
-  showAuthor: boolean;
+  showAuthor?: boolean;
   authorName?: string;
 }) {
   const pct = data.totalCount > 0 ? Math.round((data.completedCount / data.totalCount) * 100) : 0;
@@ -807,26 +793,16 @@ export function ShareCardPreview({
 
           {hasMore && (
             <div className="share-preview-more" style={{ color: theme.subtext }}>
-              + {data.tasks.length - displayTasks.length} more tasks tracked on selftrackr.app
+              + {data.tasks.length - displayTasks.length} more tasks tracked on https://selftrackr.vercel.app
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="share-preview-footer" style={{ borderTopColor: 'rgba(255, 255, 255, 0.08)' }}>
-          <span className="share-preview-foot-link" style={{ color: theme.subtext }}>
-            selftrackr.app
+        <div className="share-preview-footer" style={{ borderTopColor: 'rgba(255, 255, 255, 0.08)', justifyContent: 'center' }}>
+          <span className="share-preview-foot-link" style={{ color: theme.subtext, textAlign: 'center' }}>
+            https://selftrackr.vercel.app
           </span>
-          <span className="share-preview-foot-verified" style={{ color: theme.accent }}>
-            ⚡ Verified Daily Execution Proof
-          </span>
-          {showAuthor && authorName ? (
-            <span className="share-preview-foot-author" style={{ color: theme.text }}>
-              by {authorName}
-            </span>
-          ) : (
-            <span />
-          )}
         </div>
       </div>
     </div>
@@ -850,7 +826,7 @@ export function ShareStudioWidget({
   onError: (msg: string) => void;
 }) {
   const [themeId, setThemeId] = useState(defaultThemeId);
-  const [showAuthor, setShowAuthor] = useState(true);
+  const showAuthor = false;
   const [copyingImage, setCopyingImage] = useState(false);
   const [copiedType, setCopiedType] = useState<string | null>(null);
 
@@ -963,19 +939,6 @@ export function ShareStudioWidget({
             {th.name}
           </button>
         ))}
-      </div>
-
-      {/* Signature toggle */}
-      <div className="share-signature-toggle-row">
-        <label className="share-toggle-label">
-          <input
-            type="checkbox"
-            className="share-toggle-checkbox"
-            checked={showAuthor}
-            onChange={(e) => setShowAuthor(e.target.checked)}
-          />
-          <span>Include verified profile signature ({activeAuthorName})</span>
-        </label>
       </div>
 
       {/* Live WYSIWYG Card Preview */}

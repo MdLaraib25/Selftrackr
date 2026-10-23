@@ -6353,7 +6353,7 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
 .share-preview-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   border-top: 1px solid;
   padding-top: 14px;
   margin-top: 4px;
