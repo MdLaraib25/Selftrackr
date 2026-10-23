@@ -209,8 +209,6 @@ interface VisitorStats {
   todayVisitors: number;
 }
 
-const BASELINE_PREV_VISITORS = 200;
-
 function NavbarVisitorBadge({
   stats,
   onRefresh,
@@ -223,8 +221,7 @@ function NavbarVisitorBadge({
   const [showTooltip, setShowTooltip] = useState(false);
   const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({});
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const rawTotal = stats?.totalVisitors ?? 0;
-  const total = rawTotal >= BASELINE_PREV_VISITORS ? rawTotal : rawTotal + BASELINE_PREV_VISITORS;
+  const total = stats?.totalVisitors ?? 0;
 
   const updatePopoverPosition = () => {
     if (wrapperRef.current) {
