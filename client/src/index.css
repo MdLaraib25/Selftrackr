@@ -4562,61 +4562,81 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
 /* Focus Mode Quick Add Inline Form */
 .focus-quick-add {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
   border: 1px dashed var(--border-2);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xl);
   background: var(--surface-2);
-  margin-bottom: 16px;
-  transition: border-color 0.15s, background 0.15s;
+  margin-bottom: 20px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+  width: 100%;
 }
 .focus-quick-add:focus-within {
   border-color: var(--accent);
+  border-style: solid;
   background: var(--surface);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.focus-quick-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
 .focus-quick-input {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   border: none;
   background: transparent;
   outline: none;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--ink);
+  padding: 2px 0;
 }
 .focus-quick-input::placeholder {
   color: var(--ink-4);
+  font-size: 13.5px;
 }
-.focus-quick-preset {
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  border-radius: 100px;
-  background: var(--surface);
-  color: var(--ink-3);
-  cursor: pointer;
-}
-.focus-quick-preset.active {
-  border-color: var(--accent);
-  background: var(--accent-dim);
-  color: var(--accent);
+.focus-quick-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.05));
 }
 .focus-quick-submit {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 5px 12px;
-  border-radius: var(--r-sm);
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 100px;
   background: var(--accent);
   color: #ffffff;
+  border: none;
   font-size: 12px;
   font-weight: 600;
-  transition: opacity 0.12s;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.focus-quick-submit:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px var(--accent-glow, rgba(124, 58, 237, 0.35));
 }
 .focus-quick-submit:disabled {
-  opacity: 0.4;
+  opacity: 0.42;
   cursor: not-allowed;
+  transform: none;
 }
 
 /* Leaderboard Empty State */
@@ -7282,6 +7302,34 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
   .add-task-bottom-right {
     width: 100%;
     justify-content: flex-end;
+  }
+
+  /* Focus Mode Task Panel on Mobile */
+  .focus-task-panel {
+    padding: 18px 14px;
+    border-radius: var(--r-xl);
+  }
+  .focus-task-heading {
+    padding-bottom: 14px;
+  }
+  .focus-quick-add {
+    padding: 10px 12px;
+  }
+  .focus-quick-controls-row {
+    gap: 6px;
+  }
+  .duration-4-options {
+    gap: 4px;
+  }
+  .duration-chip {
+    padding: 2px 8px;
+    font-size: 11px;
+    height: 26px;
+  }
+  .focus-quick-submit {
+    height: 26px;
+    padding: 0 12px;
+    font-size: 11.5px;
   }
 
   /* Vehicle Tracker Headlight Spill Guard */

@@ -3462,35 +3462,40 @@ function FocusModePage({
         {/* Quick Add Task in Focus Mode (4 direct options: 15 mins, 30 min, 1 hr, 2 hrs) */}
         {onQuickAdd && (
           <form onSubmit={handleQuickSubmit} className="focus-quick-add">
-            <Icon name="plus" size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-            <input
-              type="text"
-              className="focus-quick-input"
-              placeholder="Add a task right here in focus mode..."
-              value={quickTitle}
-              onChange={(e) => setQuickTitle(e.target.value)}
-              disabled={quickAdding}
-            />
-            <div className="duration-4-options">
-              {durationChoices.map((d) => (
-                <button
-                  type="button"
-                  key={d.mins}
-                  className={`duration-chip ${quickMins === d.mins ? 'active' : ''}`}
-                  onClick={() => setQuickMins(d.mins)}
-                  title="Direct duration"
-                >
-                  {d.label}
-                </button>
-              ))}
+            <div className="focus-quick-input-row">
+              <Icon name="plus" size={15} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <input
+                type="text"
+                className="focus-quick-input"
+                placeholder="Add a task right here in focus mode..."
+                value={quickTitle}
+                onChange={(e) => setQuickTitle(e.target.value)}
+                disabled={quickAdding}
+              />
             </div>
-            <button
-              type="submit"
-              className="focus-quick-submit"
-              disabled={!quickTitle.trim() || quickAdding}
-            >
-              {quickAdding ? 'Adding...' : 'Add'}
-            </button>
+            <div className="focus-quick-controls-row">
+              <div className="duration-4-options">
+                {durationChoices.map((d) => (
+                  <button
+                    type="button"
+                    key={d.mins}
+                    className={`duration-chip ${quickMins === d.mins ? 'active' : ''}`}
+                    onClick={() => setQuickMins(d.mins)}
+                    title="Direct duration"
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="submit"
+                className="focus-quick-submit"
+                disabled={!quickTitle.trim() || quickAdding}
+              >
+                <Icon name="plus" size={12} />
+                <span>{quickAdding ? 'Adding...' : 'Add'}</span>
+              </button>
+            </div>
           </form>
         )}
 
