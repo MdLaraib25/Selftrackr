@@ -3373,49 +3373,101 @@ body:not([data-theme='dark']) .heat-4  { background: #15803d; } /* 7-10h: Rich d
   background: var(--surface-2);
   animation: fadeIn 0.16s ease-out;
 }
-.pomodoro-presets { display: flex; gap: 5px; }
+.pomodoro-presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
 .pomodoro-preset {
-  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 13px;
   border: 1px solid var(--border);
   border-radius: 100px;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1;
   color: var(--ink-3);
   background: var(--surface);
   transition: all 0.12s;
+  box-sizing: border-box;
+  margin: 0;
+  cursor: pointer;
 }
 .pomodoro-preset:hover { border-color: var(--border-2); color: var(--ink); }
 .pomodoro-preset.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 
 .pomodoro-custom-wrap {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 .pomodoro-custom-input {
-  width: 64px;
-  padding: 5px 8px;
-  border-radius: var(--r-xs);
+  display: inline-flex;
+  align-items: center;
+  width: 68px;
+  height: 30px;
+  padding: 0 6px 0 10px;
+  border-radius: 100px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
+  font-family: inherit;
   font-size: 12px;
-  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  margin: 0;
+  box-sizing: border-box;
+  outline: none;
+  transition: all 0.12s;
+}
+.pomodoro-custom-input:hover {
+  border-color: var(--border-2);
+}
+.pomodoro-custom-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.pomodoro-custom-input::-webkit-inner-spin-button,
+.pomodoro-custom-input::-webkit-outer-spin-button {
+  opacity: 0.85;
+  cursor: pointer;
+  height: 20px;
 }
 .pomodoro-custom-btn {
-  padding: 5px 10px;
-  border-radius: var(--r-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 100px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink-2);
   font-size: 12px;
   font-weight: 600;
+  line-height: 1;
   cursor: pointer;
+  margin: 0;
+  box-sizing: border-box;
   transition: all 0.12s;
 }
 .pomodoro-custom-btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
+  background: var(--accent-dim);
+}
+.pomodoro-custom-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .focus-center h1 {

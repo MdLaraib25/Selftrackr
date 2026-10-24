@@ -3295,6 +3295,7 @@ function FocusModePage({
     if (!isNaN(m) && m > 0 && m <= 720) {
       resetTimer(m);
       setCustomTimerMins('');
+      setShowTimerOptions(false);
     }
   };
 
@@ -3397,10 +3398,10 @@ function FocusModePage({
           {showTimerOptions && (
             <div className="pomodoro-drawer-options">
               <div className="pomodoro-presets">
-                <button className={`pomodoro-preset ${timerMode === 15 ? 'active' : ''}`} onClick={() => resetTimer(15)}>15m</button>
-                <button className={`pomodoro-preset ${timerMode === 25 ? 'active' : ''}`} onClick={() => resetTimer(25)}>25m</button>
-                <button className={`pomodoro-preset ${timerMode === 50 ? 'active' : ''}`} onClick={() => resetTimer(50)}>50m</button>
-                <button className={`pomodoro-preset ${timerMode === 90 ? 'active' : ''}`} onClick={() => resetTimer(90)}>90m</button>
+                <button className={`pomodoro-preset ${timerMode === 15 ? 'active' : ''}`} onClick={() => { resetTimer(15); setShowTimerOptions(false); }}>15m</button>
+                <button className={`pomodoro-preset ${timerMode === 25 ? 'active' : ''}`} onClick={() => { resetTimer(25); setShowTimerOptions(false); }}>25m</button>
+                <button className={`pomodoro-preset ${timerMode === 50 ? 'active' : ''}`} onClick={() => { resetTimer(50); setShowTimerOptions(false); }}>50m</button>
+                <button className={`pomodoro-preset ${timerMode === 90 ? 'active' : ''}`} onClick={() => { resetTimer(90); setShowTimerOptions(false); }}>90m</button>
               </div>
               <form onSubmit={applyCustomTimer} className="pomodoro-custom-wrap">
                 <input
