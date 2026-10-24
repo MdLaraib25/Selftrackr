@@ -1993,24 +1993,99 @@ button:disabled { cursor: not-allowed; opacity: 0.42; }
 .add-task-bottom-right { display: flex; gap: 7px; flex-shrink: 0; }
 
 .duration-inputs {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 12px;
   color: var(--ink-3);
   font-size: 13px;
 }
+.duration-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-4);
+  flex-shrink: 0;
+}
+.duration-field-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .duration-inputs input {
-  width: 42px;
-  padding: 4px 6px;
+  width: 58px;
+  min-width: 58px;
+  height: 32px;
+  padding: 4px 6px 4px 10px;
   border: 1px solid var(--border);
-  border-radius: var(--r-xs);
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--ink);
-  text-align: center;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+.duration-inputs input:hover {
+  border-color: var(--border-2);
+  background: var(--surface-3);
+}
+.duration-inputs input:focus {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+  outline: none;
+}
+.duration-inputs input::-webkit-inner-spin-button,
+.duration-inputs input::-webkit-outer-spin-button {
+  opacity: 0.85;
+  cursor: pointer;
+  height: 22px;
+  margin-left: 2px;
+}
+.duration-inputs input::-webkit-inner-spin-button:hover {
+  opacity: 1;
+}
+.duration-unit-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+.task-edit-duration-input {
+  width: 54px;
+  min-width: 54px;
+  height: 30px;
+  padding: 3px 6px 3px 8px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
 }
-.duration-inputs input:focus { border-color: var(--accent); outline: none; }
+.task-edit-duration-input:hover {
+  border-color: var(--border-2);
+}
+.task-edit-duration-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.task-edit-duration-input::-webkit-inner-spin-button,
+.task-edit-duration-input::-webkit-outer-spin-button {
+  opacity: 0.85;
+  cursor: pointer;
+  height: 20px;
+}
 
 .quick-pill {
   padding: 3px 10px;

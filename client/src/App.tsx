@@ -3805,13 +3805,19 @@ function PlannerPage({
                   <div className="add-task-bottom">
                     <div className="add-task-bottom-left">
                       <div className="duration-inputs">
-                        <Icon name="clock" size={13} />
-                        <input aria-label="Hours" type="number" min="0" max="24" value={taskHours}
-                          onChange={(e) => { setTaskHours(e.target.value); setSelectedPreset(null); }} placeholder="0" />
-                        <span style={{ fontSize: 12, color: 'var(--ink-4)' }}>hr</span>
-                        <input aria-label="Minutes" type="number" min="0" max="59" value={taskMins}
-                          onChange={(e) => { setTaskMins(e.target.value); setSelectedPreset(null); }} placeholder="0" />
-                        <span style={{ fontSize: 12, color: 'var(--ink-4)' }}>min</span>
+                        <span className="duration-icon-wrap" title="Estimated duration">
+                          <Icon name="clock" size={13} />
+                        </span>
+                        <div className="duration-field-group">
+                          <input aria-label="Hours" type="number" min="0" max="24" value={taskHours}
+                            onChange={(e) => { setTaskHours(e.target.value); setSelectedPreset(null); }} placeholder="0" />
+                          <span className="duration-unit-label">hr</span>
+                        </div>
+                        <div className="duration-field-group">
+                          <input aria-label="Minutes" type="number" min="0" max="59" value={taskMins}
+                            onChange={(e) => { setTaskMins(e.target.value); setSelectedPreset(null); }} placeholder="0" />
+                          <span className="duration-unit-label">min</span>
+                        </div>
                       </div>
                     </div>
                     <div className="add-task-bottom-right">
@@ -3971,11 +3977,17 @@ function TaskRow({ task, index, editable, onUpdate, onDelete }: {
           <form onSubmit={saveEdit} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200}
               style={{ flex: 1, padding: '6px 10px', borderRadius: 'var(--r-sm)', border: '1.5px solid var(--accent)', background: 'var(--surface-2)', color: 'var(--ink)', fontSize: 14, outline: 'none' }} />
-            <div style={{ display: 'flex', gap: 4 }}>
-              <input aria-label="Hours" type="number" min="0" max="24" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="hr"
-                style={{ width: 38, padding: '4px 6px', borderRadius: 'var(--r-xs)', border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--ink)', textAlign: 'center', fontSize: 13 }} />
-              <input aria-label="Minutes" type="number" min="0" max="59" value={minutes} onChange={(e) => setMinutes(e.target.value)} placeholder="min"
-                style={{ width: 38, padding: '4px 6px', borderRadius: 'var(--r-xs)', border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--ink)', textAlign: 'center', fontSize: 13 }} />
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <div className="duration-field-group">
+                <input aria-label="Hours" type="number" min="0" max="24" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="0"
+                  className="task-edit-duration-input" />
+                <span className="duration-unit-label" style={{ fontSize: 11.5 }}>hr</span>
+              </div>
+              <div className="duration-field-group">
+                <input aria-label="Minutes" type="number" min="0" max="59" value={minutes} onChange={(e) => setMinutes(e.target.value)} placeholder="0"
+                  className="task-edit-duration-input" />
+                <span className="duration-unit-label" style={{ fontSize: 11.5 }}>min</span>
+              </div>
             </div>
             <button className="icon-button" title="Save"><Icon name="check" size={14} /></button>
             <button type="button" className="icon-button" onClick={() => setEditing(false)}><Icon name="close" size={14} /></button>
